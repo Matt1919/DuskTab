@@ -111,16 +111,55 @@ class StudioTests(unittest.TestCase):
                         c.close()
                 self.assertEqual(req('/'),200)
                 self.assertEqual(req('/view/..'),404)
+                for name in ('steel', 'nylon', 'clean'):
+                    self.assertEqual(req(f'/src/guitar_poc/sounds/{name}.js'), 200)
+                for name in ('other.js', '../player.js', 'APP.txt'):
+                    self.assertEqual(req(f'/src/guitar_poc/sounds/{name}'), 404)
                 self.assertEqual(req('/state',Host='other.invalid'),403)
                 self.assertEqual(req('/analyze','POST',Origin=s.origin),403)
                 h = {'Origin':s.origin,'X-Studio':s.token}
                 self.assertEqual(req('/analyze','POST',**h),400)
                 self.assertEqual(req('/analyze','POST',**{**h,'X-Guitar-Scene':'--other'}),400)
+                invalid = {'X-Guitar-Scene':'solo','X-DuskTab-Variant':'unknown'}
+                self.assertEqual(req('/analyze','POST',**{**h, **invalid}),400)
                 self.assertFalse(s.lock.locked())
                 with s.lock:
                     self.assertEqual(req('/analyze','POST',**h),409)
                 self.assertEqual(req('/state'),200)
                 self.assertEqual(list(Path(root).iterdir()),[])
+                with tempfile.TemporaryDirectory() as preview:
+                    s.review = Path(preview)
+                    (s.review/'listen-data').mkdir()
+                    (s.review/'listen-data/00.js').write_bytes(b'void 0')
+                    (s.review/'express-data').mkdir()
+                    (s.review/'express-data/00.js').write_bytes(b'void 0')
+                    (s.review/'express.html').write_bytes(b'<!doctype html>')
+                    (s.review/'smooth-data').mkdir()
+                    (s.review/'smooth-data/00.js').write_bytes(b'void 0')
+                    (s.review/'smooth.html').write_bytes(b'<!doctype html>')
+                    (s.review/'smooth-report.html').write_bytes(b'<!doctype html>')
+                    (s.review/'listen.html').write_bytes(b'<!doctype html>')
+                    self.assertEqual(req('/review/listen.html'), 200)
+                    self.assertEqual(req('/review/listen-data/00.js'), 200)
+                    self.assertEqual(req('/review/listen-data/01.js'), 404)
+                    self.assertEqual(req('/review/listen-data/../00.js'), 404)
+                    self.assertEqual(req('/review/listen-data/test.js'), 404)
+                    self.assertEqual(req('/review/express.html'), 200)
+                    self.assertEqual(req('/review/express-data/00.js'), 200)
+                    self.assertEqual(req('/review/express-data/00.js/../00.js'), 404)
+                    self.assertEqual(req('/review/express-data/test.js'), 404)
+                    self.assertEqual(req('/review/smooth.html'), 200)
+                    self.assertEqual(req('/review/smooth-report.html'), 200)
+                    self.assertEqual(req('/review/smooth-data/00.js'), 200)
+                    self.assertEqual(req('/review/smooth-data/00.js/../00.js'), 404)
+                    self.assertEqual(req('/review/smooth-data/other.js'), 404)
+                    (s.review/'rc-data').mkdir()
+                    for name in ['rc.html', 'rc-report.html', 'rc-bars.csv', 'rc-data/00.js']:
+                        (s.review/name).write_bytes(b'fixture')
+                        self.assertEqual(req('/review/'+name), 200)
+                    for name in ['00.js/../00.js', 'x.js', '01.js', '0.js']:
+                        self.assertEqual(req('/review/rc-data/'+name), 404)
+                    s.review = None
                 profile = dict(enabled=True, known=['G','Am','D/F#','Gadd9'], barre=False,
                                seconds=.6, missing='root')
                 self.assertEqual(req('/level','POST',json.dumps(profile)),403)

@@ -12,15 +12,15 @@ MODEL = Path(__file__).with_name('guitar08.onnx')
 
 
 @lru_cache(maxsize=1)
-def session():
+def session(model=None):
     import onnxruntime as ort
     options = ort.SessionOptions()
     options.intra_op_num_threads = 3
     options.inter_op_num_threads = 1
-    return ort.InferenceSession(MODEL.read_bytes(),sess_options=options,providers=['CPUExecutionProvider'])
+    return ort.InferenceSession((model or MODEL).read_bytes(),sess_options=options,providers=['CPUExecutionProvider'])
 
 
-def infer(x, block=1024):
+def infer(x, block=1024, *, model=None):
     """Pad each internal boundary past the 17-frame receptive radius."""
     from scipy.special import expit
     outputs = []
@@ -28,7 +28,7 @@ def infer(x, block=1024):
         begin = max(0,i-20)
         end = min(i+block+20,len(x))
         spec = np.ascontiguousarray(x[begin:end].transpose(2,0,1)[None],dtype='f')
-        y = session().run(['pred'],{'spec':spec})[0][0].transpose(1,2,0)
+        y = session(model).run(['pred'],{'spec':spec})[0][0].transpose(1,2,0)
         outputs.append(y[i-begin:i-begin+block])
     logits = np.concatenate(outputs,axis=0)
     logits[:,:,:2] = expit(logits[:,:,:2])
@@ -175,14 +175,28 @@ def reconcile(pred,basic,guitar,scene,config):
                       meter_bass=[n for n in guarded if n[1]<=50])
 
 
-def transcribe(basic,guitar,scene):
+def variant_path(key):
+    if key in ('A','B'):
+        return MODEL
+    if key not in ('C','D'):
+        raise ValueError('Unknown model variant')
+    return Path('output/train09')/key/'model.onnx'
+
+
+def available():
+    return ['A','B']+[k for k in ('C','D') if variant_path(k).is_file()
+                      and variant_path(k).with_suffix('.json').is_file()]
+
+
+def transcribe(basic,guitar,scene,variant='B'):
     if scene not in ('solo','drop_d'):
         from .attacks import verify
         return verify(basic,guitar,scene)
-    config = json.loads(MODEL.with_suffix('.json').read_bytes())
-    if hashlib.sha256(MODEL.read_bytes()).hexdigest()!=config['sha256']:
-        raise ValueError('Unexpected DuskTab v0.8 network')
-    pred = infer(features(guitar))
+    model=variant_path(variant)
+    config = json.loads(model.with_suffix('.json').read_bytes())
+    if hashlib.sha256(model.read_bytes()).hexdigest()!=config['sha256']:
+        raise ValueError('Unexpected DuskTab guitar network')
+    pred = infer(features(guitar),model=model)
     if 'guard' in config:
         return reconcile(pred,basic,guitar,scene,config)
     return decode(pred,basic,scene,config['weight'],config['threshold'])

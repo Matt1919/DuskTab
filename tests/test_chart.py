@@ -122,6 +122,10 @@ class ChartTests(unittest.TestCase):
                 self.assertNotIn(key, page)
             self.assertIn('function guitarVoice', page)
             self.assertIn('id="fidelity"', page)
+            bank_data = page.split('<script id="timbres" type="application/json">')[1].split('</script>')[0]
+            self.assertEqual(set(json.loads(bank_data)), {'steel', 'nylon', 'clean'})
+            self.assertIn('Copyright 2008 Gary Campion', page)
+            self.assertIn('PolyForm Noncommercial License', page)
             self.assertIn('data:audio/mpeg;base64,', page)
             self.assertEqual(json.loads((root/'chart.json').read_bytes())['bars'][0]['beats'][0]['shape'], 'F')
             args = SimpleNamespace(input=path, reuse=root/'analysis.json', out=root/'new',

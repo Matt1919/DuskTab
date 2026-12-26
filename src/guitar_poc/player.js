@@ -18,6 +18,113 @@ let originalMix, useMix=false, compareBar=-1, compareStyle='pick', beforeCompare
 let barNodes=[], cueNodes=[], selected=-1, activeBeat=-1, activeCue=-1, sounding;
 let ctx, voice, lastTick=-1, loopSize=0, loopStart=0, follow=true;
 let traced = new Map();
+const libraries=JSON.parse($('timbres').textContent);
+$('timbres').remove();
+const sampleSets=new Map(), voices=new Map(), loading=new Map();
+const ringingStrings=[];
+window.DuskTabSamples={};
+
+async function sampleData(name){
+  if(libraries!=='external')return libraries[name];
+  if(!['steel','nylon','clean'].includes(name))throw Error('Unknown bank');
+  if(!window.DuskTabSamples[name]){
+    await new Promise((resolve,reject)=>{
+      const tag=document.createElement('script');
+      tag.src='../src/guitar_poc/sounds/'+name+'.js';
+      tag.onload=resolve;
+      tag.onerror=()=>reject(Error('Sample download failed'));
+      document.head.appendChild(tag);
+    });
+  }
+  return window.DuskTabSamples[name];
+}
+const signs={slide:'S',hammer:'H',pull:'P',vibrato:'~'};
+const techniqueNames={slide:'滑音',hammer:'击弦',pull:'勾弦',vibrato:'揉弦'};
+let timbre='synth', pendingBank=0, bankReady=null, playRequest=0;
+
+async function getSamples(name){
+  if(name==='synth')return null;
+  if(sampleSets.has(name))return sampleSets.get(name);
+  if(!loading.has(name)){
+    const task=decodeSamples(name).finally(()=>loading.delete(name));
+    loading.set(name,task);
+  }
+  return loading.get(name);
+}
+async function decodeSamples(name){
+  const samples={}, zones=await sampleData(name), decoder=new OfflineAudioContext(1,1,24000);
+  for(const [m,rows] of Object.entries(zones)){
+    for(const [a,b,encoded] of rows){
+      const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+      const pcm=await decoder.decodeAudioData(bytes.buffer);
+      if(!pcm.length||pcm.sampleRate!==24000)throw Error('Invalid guitar sample');
+      samples[m+'_'+a]=pcm.getChannelData(0).slice();
+    }
+  }
+  const result={samples,zones};
+  sampleSets.set(name,result);
+  return result;
+}
+function instrument(){
+  if(!voices.has(timbre))voices.set(timbre,guitarVoice(ctx,sampleSets.get(timbre)?.samples,ringingStrings));
+  return voices.get(timbre);
+}
+function applyBank(event){
+  if(timbre==='synth'||event.stroke==='X')return event;
+  const {samples,zones}=sampleSets.get(timbre);
+  const keys=event.pitches.map((m,i)=>{
+    const root=Math.max(38,Math.min(84,m));
+    const velocity=Math.min(127,Math.max(1,Math.round((event.velocities?.[i]??event.velocity)*103)));
+    const [layer]=zones[root].find(([a,b])=>a<=velocity&&velocity<=b);
+    const key=m+'_'+layer;
+    if(!samples[key]){
+      const x=samples[root+'_'+layer], step=2**((m-root)/12);
+      const y=new Float32Array(Math.floor((x.length-1)/step));
+      for(let j=0;j<y.length;j++){
+        const t=j*step, k=Math.floor(t);
+        y[j]=x[k]+(x[k+1]-x[k])*(t-k);
+      }
+      samples[key]=y;
+    }
+    return key;
+  });
+  return {...event,sampleKeys:keys};
+}
+function bankState(){
+  const tab=!!plan.tab, available=!!song.ornaments;
+  $('timbreRow').hidden=!libraries&&!available;
+  $('timbreLabel').hidden=!libraries;
+  $('artLabel').hidden=!available || !tab;
+  $('artMode').disabled=!tab;
+  const count=plan.events.reduce((n,e)=>n+(e.art||[]).filter(a=>signs[a?.kind]).length,0);
+  $('bankState').textContent=!available||!tab?'':
+    $('artMode').value==='base'?'':count?'H / P / S / ~  ·  '+count:'本段未检测到可靠装饰音';
+}
+async function selectBank(next,manual=false){
+  const request=++pendingBank;
+  $('timbre').value=next;
+  $('bankState').textContent='正在加载音色';
+  try{
+    await getSamples(next);
+    if(request!==pendingBank)return;
+    timbre=next;
+    // Keep already scheduled notes and their tails. The next unscheduled
+    // attack uses the new voice, with string reuse shared across voices.
+    if(ctx)voice=instrument();
+    if(manual && $('mode').value==='mix'){
+      $('mode').value='guitar';
+      source();
+    }
+    bankState();
+  }catch(err){
+    if(request!==pendingBank)return;
+    $('timbre').value=timbre;
+    $('bankState').textContent='音源加载失败，已保留原音色';
+    console.error(err);
+  }
+}
+$('timbre').onchange=()=>{bankReady=selectBank($('timbre').value,true)};
+$('artMode').onchange=()=>{audible();arrange('articulation')};
 
 function el(parent,tag,cls,content){
  const node=document.createElement(tag);
@@ -98,7 +205,12 @@ function barNode(parent,b){
      const hit=el(staff,'span','hit tabColumn');
      if(!e.offbeat)hit.classList.add('onBeat');
      hit.title=e.time.toFixed(2)+'s · '+e.strings.map((s,i)=>s+'/'+e.frets[6-s]).join('  ');
-     for(const fret of [...e.frets].reverse()) el(hit,'span','',fret==null?'':String(fret));
+     for(let s=1;s<=6;s++){
+       const fret=e.frets[6-s],art=e.art?.[e.strings.indexOf(s)]?.kind;
+       const sign=signs[art]||'';
+       const note=el(hit,'span',sign?'orn':'',fret==null?'':String(fret)+sign);
+       if(sign){note.title=techniqueNames[art];hit.classList.add('hasArt');}
+     }
      hit.onclick=ev=>{ev.stopPropagation();seekTo(e.time);};
    }
    if(!b.tab.length) el(staff,'span','emptyTab','—');
@@ -198,8 +310,11 @@ function arrange(reason) {
   const fidelity = Number($('fidelity').value);
   const capo = $('capo').value === 'auto' ? song.auto_capo : Number($('capo').value);
   const prev = plan;
-  plan = Arranger.arrange(useMix ? originalMix : song,style,fidelity,capo,$('goal').value,Number($('rate').value),$('capo').value==='auto',GuitarProfile.value);
-  plan.harmonySource=useMix?(song.baseline?'v0.7':'chord-grid'):'v0.8';
+  const input=useMix?originalMix:song;
+  const score=$('artMode').value==='rc'?input:{...input,ornaments:null};
+  plan = Arranger.arrange(score,style,fidelity,capo,$('goal').value,Number($('rate').value),$('capo').value==='auto',GuitarProfile.value);
+  bankState();
+  plan.harmonySource=useMix?(song.baseline?'v0.8':'chord-grid'):'v0.9';
   document.body.classList.toggle('showTab',!!plan.tab);
   $('showNotes').setAttribute('aria-pressed',!!plan.tab);
   if(plan.tab && $('shapePanel').classList.contains('open'))setPanel(null);
@@ -207,6 +322,8 @@ function arrange(reason) {
   $('tabHint').textContent='六线谱 · 上方为 1 弦，数字为品位，同列一起弹。点击数字定位。和弦为参考，N 表示和声不确定。'+
     (plan.omitted?'受弦数、夹位或跨度限制，省略 '+plan.omitted+' 个音。':'');
   $('old').setAttribute('aria-pressed',useMix);
+  if(plan.tab && $('artMode').value==='rc' && song.ornaments)
+    $('tabHint').textContent+='　S 滑音 · H 击弦 · P 勾弦 · ~ 揉弦';
   $('new').setAttribute('aria-pressed',!useMix);
   bars = plan.bars;
   const oldTrace=traced;
@@ -257,7 +374,7 @@ function arrange(reason) {
 }
 
 function resetVoice() {
-  voice?.silence();
+  for(const instrument of voices.values())instrument.silence();
   lastTick = audio.currentTime-.028;
 }
 function loopEnd() {
@@ -270,7 +387,7 @@ function tick() {
   for (let i=locate(events,Math.max(lastTick,t-.095),'time')+1; i<events.length; i++) {
     const event=events[i];
     if (event.time > limit || event.time >= stop) break;
-    voice.play(event,ctx.currentTime+Math.max(0,(event.time-t)/rate),rate);
+    voice.play(applyBank(event),ctx.currentTime+Math.max(0,(event.time-t)/rate),rate);
   }
   lastTick=limit;
 }
@@ -357,13 +474,22 @@ function audible() {
   }
 }
 async function play() {
+  const request=++playRequest;
   try {
     if (!ctx) {
       ctx=new AudioContext();
-      voice=guitarVoice(ctx);
+      voice=instrument();
     }
     if (audio.ended) seekTo(loopSize ? bars[loopStart].start : 0,true);
     await ctx.resume();
+    // A click during the first download must not start with a different guitar.
+    while(bankReady && $('mode').value!=='mix'){
+      const ready=bankReady;
+      await ready;
+      if(request!==playRequest)return;
+      if(ready===bankReady)break;
+    }
+    if(request!==playRequest)return;
     source();
     await audio.play();
     tick();
@@ -377,6 +503,7 @@ function toggle() {
   else audio.pause();
 }
 function loadSong(number) {
+  playRequest++;
   audio.pause();
   if (beforeCompare) endComparison();
   index=number;
@@ -384,7 +511,7 @@ function loadSong(number) {
   const msg=$('studyNote');
   msg.hidden=!song.study;
   if(song.study){
-    msg.textContent='合成练习录音 · 逐音谱由 v0.8 生成，可切换音源核对。';
+    msg.textContent='输入是合成练习曲。可切换原曲和编配试听。';
     if(song.study==='greensleeves')msg.textContent+=' 节拍按编配校正。';
     if(!document.querySelector('header .home')){
       const back=el(msg,'a','','返回曲目');
@@ -406,18 +533,18 @@ function loadSong(number) {
     changes.find(bar=>bar.beats.some(v=>v.color) && a.bars[bar.number-1].count>0) ??
     changes.find(bar=>a.bars[bar.number-1].count>0) ?? changes[0];
   compareBar=first ? first.number-1 : -1;
-  $('old').textContent=song.baseline?'听 A · v0.7':'听 A · 和弦编配';
-  $('new').textContent=song.baseline?'听 B · v0.8':'听 B · 逐音';
+  $('old').textContent=song.baseline?'听 A · v0.8':'听 A · 和弦编配';
+  $('new').textContent=song.baseline?'听 B · v0.9':'听 B · 逐音';
   $('showNotes').hidden=!song.performance?.length;
   $('showNotes').title='切到原曲律动 100，暂时关闭个人适配。可在难度菜单切回。';
   $('sceneName').textContent=({mix:'综合混音',solo:'指弹独奏',drop_d:'Drop D',folk:'民谣弹唱',electric:'电吉他独奏',band:'乐队合并'})[song.scene]||'综合混音';
-  $('compare').hidden=!first;
+  $('compare').hidden=!!song.study||!first;
   $('diff').dataset.label=first ? '对比第 '+first.number+' 小节 · '+styles[compareStyle]+' · 还原度 100，结束后恢复你的设置' : '';
   $('diff').textContent=$('diff').dataset.label;
   $('live').textContent='';
   $('songs').value=String(index);
   $('title').textContent=song.title;
-  if(song.recognition?.attack_review?.model==='guitar08')$('sceneName').textContent+=' · 吉他小模型';
+  if(song.recognition?.attack_review?.model==='guitar08')$('sceneName').textContent+=' · 吉他小模型 · '+(song.recognition.variant||'B');
   if(song.recognition?.folded_pulse)$('sceneName').textContent+=' · 拍点过密，已合并估算';
   document.title=song.title+' · DuskTab';
   $('total').textContent=clock(song.duration);
@@ -431,13 +558,18 @@ function loadSong(number) {
   setLoop(0,0);
   audio.src=song.recording;
   audio.playbackRate=Number($('rate').value);
-  if(song.study)$('mode').value=song.study==='greensleeves'?'guitar':'both';
+  if(song.study){
+    $('mode').value='guitar';
+    $('artMode').value='base';
+  }
   source();
   if(['solo','electric','drop_d'].includes(song.scene) && !GuitarProfile.value.enabled){
     style=({'red-river':'strum',farewell:'pick'})[song.study]||'recorded';
     $('fidelity').value=({'red-river':35,farewell:65})[song.study]||100;
   }
   arrange('song');
+  if(song.study && libraries)bankReady=selectBank(song.study==='farewell'?'nylon':'steel');
+
 }
 const panelButtons=[...$('tools').querySelectorAll('[aria-controls]')];
 function setPanel(next){
@@ -552,7 +684,7 @@ $('loop').onclick=() => {
 $('follow').onclick=() => { follow=!follow; $('follow').setAttribute('aria-pressed',follow); };
 $('save').onclick=() => {
   const {recording, baseline, ...meta}=useMix ? originalMix : song;
-  const result={...meta,...plan,use_auto:$('capo').value==='auto'};
+  const result={...meta,...plan,timbre,ornamentMode:$('artMode').value,use_auto:$('capo').value==='auto'};
   const link=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));
   const a=document.createElement('a');
   a.download=song.title+'-'+style+'-'+plan.fidelity+'.json';

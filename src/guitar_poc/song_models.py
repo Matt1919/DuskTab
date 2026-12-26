@@ -186,7 +186,7 @@ def pulse(tracker, mix):
 
 
 @torch.inference_mode()
-def estimate(path, folder=None, device='auto', guitar=None, vocals=False, scene='mix'):
+def estimate(path, folder=None, device='auto', guitar=None, vocals=False, scene='mix',variant='B'):
     from .performance import DIRECT, SCENES
     if scene not in SCENES:
         raise ValueError('Unknown guitar scene')
@@ -217,7 +217,7 @@ def estimate(path, folder=None, device='auto', guitar=None, vocals=False, scene=
     from .pitch import guitar_notes
     notes = guitar_notes(g, folder, lowest=38 if scene=='drop_d' else 40)
     from .neural import transcribe
-    notes, verification = transcribe(notes, g, scene)
+    notes, verification = transcribe(notes, g, scene,variant)
     bass = bass_notes(stems['bass']) if 'bass' in stems else []
     # Track guitar dynamics independently from the strum classifier's confidence.
     frames = np.pad(g, (0, -len(g) % 800)).reshape(-1, 800)
@@ -229,4 +229,6 @@ def estimate(path, folder=None, device='auto', guitar=None, vocals=False, scene=
                   probabilities=chords.round(5).tolist(), strokes=events,
                   scene=scene, stem='direct' if direct else 'provided' if guitar else 'htdemucs_6s')
     result.update(verification)
+    if scene in ('solo','drop_d'):
+        result['variant']=variant
     return result, stems, device

@@ -1,69 +1,56 @@
 # DuskTab · 暮弦
 
-Turn a recording into a guitar tab or a playable accompaniment. Listen to the same passage as a strum, a picking pattern or the notes detected in the performance.
+DuskTab makes a first draft of a guitar tab or chord chart from a recording. You can listen to the arrangement, change the fingering and loop a few bars while you practise.
 
-[Try the player](https://matt1919.github.io/DuskTab/) · [中文使用指南](QUICKSTART.zh.md) · [Evaluation](evaluation/V08.md) · [Model and audio credits](THIRD_PARTY.md)
+[Try the player](https://matt1919.github.io/DuskTab/) · [中文使用指南](QUICKSTART.zh.md) · [v1.0 release](https://github.com/Matt1919/DuskTab/releases/tag/v1.0)
 
-[![DuskTab song selection and practice levels](docs/dusktab.png)](https://matt1919.github.io/DuskTab/)
+## Listen in the browser
 
-## Play a study
+| Study | Starting arrangement | Guitar |
+| --- | --- | --- |
+| [Red River Valley](https://matt1919.github.io/DuskTab/play/#red-river) | Steady strumming | Steel string |
+| [送别 · Farewell](https://matt1919.github.io/DuskTab/play/#farewell) | Alternating bass and melody | Classical nylon |
+| [Greensleeves](https://matt1919.github.io/DuskTab/play/#greensleeves) | Fingerstyle in 3/4 | Steel string |
 
-Start with [Red River Valley](https://matt1919.github.io/DuskTab/play/#red-river) for a steady strum. Try [送别 · Farewell](https://matt1919.github.io/DuskTab/play/#farewell) to alternate bass and melody. Move to [Greensleeves](https://matt1919.github.io/DuskTab/play/#greensleeves) for three-beat fingerstyle.
+Choose a study and press play. Switch between the input and the arrangement, or try a clean electric guitar while the music plays. The player works in Chinese and English.
 
-Choose **English** or **中文**. Loop four bars, change the playing style and switch between the input and the arrangement. The browser runs the arranger and plays precomputed transcriptions of three synthesized guitar studies. The [study notes](docs/STUDIES.md) document the recording method, difficulty estimates and the corrected tempo in Greensleeves.
+The [three inputs](docs/STUDIES.md) are short synthesized performances. Their transcriptions were computed in advance. Upload and microphone recording are available in the local app.
 
-![Red River Valley in the strumming view](docs/player.png)
+[![Red River Valley with chord changes and strumming directions](docs/player.png)](https://matt1919.github.io/DuskTab/play/#red-river)
 
-## Use your own recording
+## Use your own music
 
-The local studio accepts MP3, WAV, FLAC and microphone input. It runs on your computer with downloaded models. No ChatGPT API key is required. Saved charts embed the source audio and any supplied lyrics.
+The local app accepts MP3, WAV and FLAC files. For solo guitar, try **Note tab**. For a song with vocals, start with the chord chart. You can specify the chords you know, whether you play barre chords and how much time you need to change positions.
 
-- **Solo acoustic and Drop D** use a small convolutional network to detect attacks, sustain and likely strings. A fingering search considers fret span, string conflicts and movement between positions.
-- **Full mixes, voice with guitar and bands** use a separate accompaniment pipeline. Multiple guitars are combined for one player. Choose the electric preset for a clean electric guitar track.
-- **Practice settings** adapt chord shapes, barre use, capo position and time for chord changes. Export an offline page, a performance JSON file or a printable chart.
+Analysis runs on your computer. The first run downloads model files. You don't need a ChatGPT account or an API key. Saved HTML charts include the input recording and any lyrics you supplied. Check their contents before sharing.
 
-### Install
+### Windows setup
 
-Use Python 3.11 in a short path on Windows. The chart workflow uses ONNX Runtime to load the Basic Pitch model. The second pip command below retrieves that model package without installing the separate TensorFlow stack. For a GPU, install matching PyTorch and torchaudio builds first.
+Use Python 3.11 and Git. In PowerShell, run the following commands from a short path. The second install command supplies the Basic Pitch ONNX model.
 
 ```powershell
-git clone https://github.com/Matt1919/DuskTab.git
+git clone --branch v1.0 https://github.com/Matt1919/DuskTab.git
 cd DuskTab
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install ".[chart]"
 .\.venv\Scripts\python.exe -m pip install --no-deps basic-pitch==0.4.0
 ```
 
-Run one chart from a recording you can use to populate the model cache. Replace `song.wav` with the path to your file. Choose a new output directory for every run. For voice and guitar, use `--scene folk`. For a solo only, use `--scene solo`. The first mix run also downloads the separation model.
+Replace `song.wav` with a recording you can use. Run the first command once for each input type you need. Use `solo` for a single guitar or `mix` for a full song. Choose a new output folder each time.
 
 ```powershell
-.\.venv\Scripts\guitar-poc.exe chart song.wav --scene mix --models output/sources --out output/first-song
-.\.venv\Scripts\dusktab.exe --models output/sources --demo play/index.html
+.\.venv\Scripts\guitar-poc.exe chart song.wav --scene solo --models output/sources --out output/first-song
+.\.venv\Scripts\dusktab.exe --models output/sources
 ```
 
-The studio starts on a random loopback port. Its analysis worker expects cached models. To enable automatic English lyric alignment, first run the chart command with an English TXT file via `--lyrics`. Timed LRC files work without alignment. See the [local studio](docs/studio.png) and [setup notes](QUICKSTART.zh.md).
+The second command starts the local app. Use it again to reopen your song library. [Installation and recording guide in Chinese](QUICKSTART.zh.md#install).
 
-## Measured performance
+## What to check by ear
 
-Note F1 requires matching sounding pitch, octave and onset within 50 ms, one to one. Each row pools events across the group. The last row is a subset of the eight external recordings.
+The same pitch can be played on several strings. The suggested positions are estimates. Fast repeated notes can be merged, and a strong vocal or a second guitar can affect the chords. For a band recording, the app combines guitar parts for one player.
 
-| Evaluation set | Recordings | v0.7 | v0.8 |
-|---|---:|---:|---:|
-| Previous material | 27 | 80.0% | 83.8% |
-| Held-out GuitarSet player and tune families | 12 | 81.0% | 88.2% |
-| External acoustic performances | 8 | 81.5% | 82.3% |
-| Final holdout after decoder changes | 3 | 80.1% | 80.5% |
-
-The twelve GuitarSet clips come from one guitarist. On external recordings the gain was smaller, and bar-line F1 remained at 44.9%. Across the 47 primary examples, repeated false attacks increased from 1,188 to 1,217 even as more real repeated notes were recovered. Treat the output as a draft, especially for flexible tempo, dense overtones or several instruments.
-
-[Per-recording CSV](evaluation/v08-tracks.csv) · [Experiment and limitations](evaluation/V08.md) · [Split manifest](evaluation/v08-split.json) · [Network training](examples/train08.py)
-
-## Development
-
-Run `python -m unittest discover -s tests -v` in the installed environment. Node.js 18+ enables the browser arranger checks. [Rebuild the examples](docs/STUDIES.md) or open `play/index.html` directly offline.
-
-The earlier [stem and MIDI editor](https://matt1919.github.io/DuskTab/demo/) remains available with its own [installation and evaluation notes](docs/MIDI.md).
+Legato is the default. The optional ornaments on solo and Drop D tabs are experimental, particularly slides and vibrato. The [playback checks](evaluation/V10.md) cover 57 excerpts. [Note transcription results](evaluation/V09.md) are reported separately.
 
 ## License
 
-Original source code is distributed under the [MIT license](LICENSE). The repository includes the locally trained guitar network. Other model checkpoints are downloaded separately. See [third-party notices](THIRD_PARTY.md), [study sources](docs/STUDIES.md) and [legacy sample credits](ATTRIBUTION.md).
+New DuskTab code in v1.0 is available for **noncommercial use** under the [PolyForm Noncommercial License 1.0.0](LICENSE). See the [scope and previous MIT terms](NOTICE.md). The [sound banks](src/guitar_poc/sounds/README.md), [third-party components](THIRD_PARTY.md) and [stem editor examples](ATTRIBUTION.md) have their own licenses.

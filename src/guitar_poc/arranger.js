@@ -326,6 +326,118 @@ const Arranger = (() => {
     return path.reverse();
   }
 
+  // The played string is known only after fingering. Keep its ringing note
+  // until the measured release or the next attack on that string.
+  function expressEvents(events,controls,duration) {
+    const last=new Map();
+    for (const e of events) {
+      const values=e.pitches.map((p,i)=>controls[Math.round(10000*(e.time+e.delays[i]))+'-'+p]);
+      e.durations=values.map((v,i)=>v?.[0]??e.durations[i]);
+      e.velocities=values.map(v=>v?.[1]??e.velocity);
+      e.releases=values.map(v=>v?.[2]??'natural');
+      e.soft=true;
+      e.strings.forEach((s,i)=>{
+        const t=e.time+e.delays[i], prev=last.get(s);
+        if (prev && prev.t+prev.e.durations[prev.i]>t) {
+          prev.e.durations[prev.i]=round(t-prev.t);
+          prev.e.releases[prev.i]='repluck';
+        }
+        e.durations[i]=Math.min(e.durations[i],Math.max(.0001,round(duration-t)));
+        last.set(s,{e,i,t});
+      });
+    }
+    for(const e of events) {
+      e.until=Math.min(duration,round(e.time+Math.max(...e.durations.map((d,i)=>d+e.delays[i]))));
+      e.velocity=round(mean(e.velocities));
+    }
+    return events;
+  }
+
+  // Rendering metadata only. Leave score durations, fretting and attack positions intact.
+  function connectNotes(events, levels, mode='full') {
+    const full=mode==='full', notes=[];
+    for (const event of events) {
+      event.joins=event.pitches.map(()=>null);
+      event.resonate=full;
+      event.pitches.forEach((pitch,i)=>notes.push({event,i,pitch,string:event.strings[i],
+        t:event.time+event.delays[i],d:event.durations[i],kind:event.releases[i]}));
+    }
+    notes.sort((a,b)=>a.t-b.t);
+    const level=(t,n)=>{
+      const a=Math.max(0,Math.round(t*100)), chunk=levels.slice(a,a+n);
+      return chunk.length?10*Math.log10(mean(chunk.map(db=>10**(db/10)))):-70;
+    };
+    const later=new Map();
+    for (let i=notes.length-1;i>=0;i--) {
+      const p=notes[i], same=later.get(p.string), end=p.t+p.d;
+      later.set(p.string,p);
+      if (p.kind==='damped'||p.kind==='decay'||p.d<.045) continue;
+      let next=null;
+      for(let j=i+1;j<notes.length&&notes[j].t<=end+.085;j++){
+        const q=notes[j];
+        if(q.t-p.t<.04 || q.t<end-.035)continue;
+        if(!next||Math.abs(q.t-end)<Math.abs(next.t-end))next=q;
+      }
+      if (!next) continue;
+      const q=same && Math.abs(same.t-end)<.025 ? same : next;
+      const reuse=q===same, gap=q.t-end;
+      if(gap>(full ? .075:.018)) continue;
+      const before=level(q.t-.105,6), late=level(q.t-.032,3);
+      const drop=before-late;
+      // Trust an actual gap or a marked damp. Don't turn a rest into legato.
+      if(full && (drop>5 || late< -39 || (gap>.025&&drop>2.5)))continue;
+      const strength=full?Math.max(0,Math.min(1,(5-drop)/5)):0;
+      const width=reuse ? .016:.034;
+      let close=q.t-p.t+width, open=q.t-p.t-.006;
+      if(full){
+        const extra=Math.min(.19,(q.t-p.t)*.38);
+        close+=strength*(reuse ? .008:extra);
+        open+=strength*(reuse ? .003:extra*.24);
+      }
+      if(same)close=Math.min(close,same.t-p.t+.022);
+      if(close<=0 || open>=close)continue;
+      const tail=p.event.joins[p.i]??={};
+      tail.from=round(Math.max(.015,open));tail.to=round(close);
+      const head=q.event.joins[q.i]??={};
+      // A quiet small interval on the same string can be a slur. Keep
+      // a fresh attack when the recording has a distinct new transient.
+      const slur=full&&reuse&&p.pitch!==q.pitch&&Math.abs(q.pitch-p.pitch)<=5&&
+                 q.t-p.t<.55&&level(q.t,3)-late<4.5;
+      head.attack=Math.max(head.attack||0,slur ? .021:.005);
+    }
+    return events;
+  }
+
+  // Evidence is keyed to sounding notes. Re-check string, fret and contact
+  // after every change to capo or fingering, and never bridge an omitted note.
+  function ornamentNotes(events,hints,openStrings,capo=0) {
+    if (!hints) return events;
+    const last=new Map();
+    for (const e of events) {
+      e.art=e.pitches.map(()=>null);
+      e.pitches.forEach((m,i)=>{
+        const t=e.time+e.delays[i], key=Math.round(t*10000)+'-'+m;
+        const s=e.strings[i], fret=m-openStrings[6-s]-capo;
+        const p=last.get(s), vib=hints[key], move=p&&hints[p.key+'/'+key];
+        if (vib?.kind==='vibrato' && fret>0 && vib.delay+vib.span<e.durations[i]-.035)
+          e.art[i]={...vib};
+        if (move && p && p.fret>=0 && fret>=0 &&
+            Math.abs(t-p.end)<.032 && p.e.joins?.[p.i]?.to && !p.e.art[p.i] &&
+            !e.art[i] && Math.abs(fret-p.fret)<=5) {
+          const step=fret-p.fret;
+          if(move.kind==='slide' && fret*p.fret>0 && Math.abs(step)>=2 && t-p.t>move.span+.018){
+            p.e.art[p.i]={...move,step,at:round(t-p.t-move.span)};
+            e.art[i]={kind:'arrival'};
+          }
+          if((move.kind==='hammer'&&step>0)||(move.kind==='pull'&&step<0))
+            e.art[i]={kind:move.kind};
+        }
+        last.set(s,{e,i,t,key,fret,end:t+e.durations[i]});
+      });
+    }
+    return events;
+  }
+
   function performancePlan(song, fidelity, capo) {
     const openStrings=song.scene==='drop_d'?[38,45,50,55,59,64]:tuning;
     const chords=fingering(song,capo,1,null);
@@ -369,6 +481,9 @@ const Arranger = (() => {
       }
       return bar;
     });
+    if (song.expression) expressEvents(events,song.expression,song.duration);
+    if (song.expression && song.phraseLevels) connectNotes(events,song.phraseLevels);
+    if (song.ornaments) ornamentNotes(events,song.ornaments,openStrings,capo);
     return {style:'recorded',fidelity,detail:fidelity,capo,shapes:chords.shapes,bars,events,tab:true,omitted,openStrings};
   }
 
@@ -537,6 +652,6 @@ const Arranger = (() => {
     best.unconstrained=base.difficulty.score;
     return best;
   }
-  return {arrange,shiftCost,grip,colors};
+  return {arrange,shiftCost,grip,colors,expressEvents,connectNotes,ornamentNotes};
 })();
 if (typeof module !== 'undefined') module.exports = Arranger;

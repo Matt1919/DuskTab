@@ -1,6 +1,6 @@
 # Third-party components
 
-## DuskTab v0.8 distribution
+## DuskTab v1.0 distribution
 
 The three [practice studies](docs/STUDIES.md) include newly synthesized guitar audio and computed charts. [Sample credits](ATTRIBUTION.md) cover the separate stem editor.
 
@@ -37,7 +37,11 @@ The chart models are loaded separately. `song_models.py` lists their URLs and pi
 
 ## Checkpoints and scope
 
+The player and exported sheets use [three compact sample banks](src/guitar_poc/sounds/README.md). The steel-string bank retains GPL v3 or later and the [FreePats exception](src/guitar_poc/sounds/STEEL.txt). The Spanish classical and clean electric banks are CC0 1.0. Their license texts and production notes accompany the data files and exported charts. The application license places no restrictions on these separate banks.
+
 The v0.8 acoustic guitar network in `src/guitar_poc/guitar08.onnx` was trained locally on 172 microphone recordings and string annotations from [GuitarSet](https://zenodo.org/records/3371780) by Qingyang Xi and collaborators. Another 42 recordings were used for validation. See `evaluation/v08-split.json` and `examples/train08.py`. GAPS recordings and Chinese sheet excerpts were excluded. Only the locally trained network and decoder settings are bundled. Dataset recordings, original scores and private listening reports stay outside the archive.
+
+The v0.9 default uses the same v0.8 weights with a separate post-processing step. Experiment C additionally uses 20 training performances from [GAPS](https://huggingface.co/datasets/xavriley/GAPS). Experiment D uses only the original training set. See [the experiment design](evaluation/v09-design.json) for the additional training and test IDs. The C and D checkpoints, GAPS audio, MIDI, score files and embedded listening tests remain local.
 
 The previous v0.7 verifier was fitted on twelve GuitarSet recordings. See `evaluation/v07-split.json` and `examples/calibrate07.py`.
 
@@ -45,4 +49,4 @@ No downloaded Demucs or CLAP weights are redistributed in this repository. Demuc
 
 Upstream code, model weights, training data and input recordings are distinct rights categories. The HTDemucs-6s model card did not expose an explicit license field when checked for this release; this project does not infer a blanket commercial checkpoint license from the Demucs code license. Consult checkpoint providers before commercial deployment. Banquet weights, full datasets and commercial recordings are excluded.
 
-The new application code is MIT-licensed; that license does not replace upstream or sample licenses. Sample-specific credits are in [ATTRIBUTION.md](ATTRIBUTION.md).
+The [license notice](NOTICE.md) distinguishes new PolyForm Noncommercial code from the previous MIT release. Sample-specific credits are in [ATTRIBUTION.md](ATTRIBUTION.md).

@@ -116,12 +116,14 @@ def build(reuse=False):
             raw['beats'] = [round(i*60/bpm,4) for i in range(len(study[-1])*meter)]
             raw['downbeats'] = raw['beats'][::meter]
             raw.pop('downbeat_strength',None)
-        write_chart(audio,out,raw,title,level,'DuskTab · '+slug+' · synthesized study',meter=meter)
+        from guitar_poc.engine import audio as mono_audio
+        write_chart(audio, out, raw, title, level, 'DuskTab · '+slug+' · synthesized study',
+                    meter=meter, guitar_audio=mono_audio(audio))
         chart = json.loads((out/'chart.json').read_bytes())
         chart.update(study=slug,study_bpm=bpm)
         book.append((chart,audio))
     Path('play').mkdir(exist_ok=True)
-    write_page(book,Path('play/index.html'))
+    write_page(book,Path('play/index.html'), external_banks=True)
 
 
 if __name__=='__main__':

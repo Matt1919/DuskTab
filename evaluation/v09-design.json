@@ -1,0 +1,46 @@
+{
+  "baseline": "48e0d7e8901167702c9a1b394342321332829fb9",
+  "seed": 807,
+  "epochs": 18,
+  "arms": {
+    "A": "Frozen v0.8, 32 channels",
+    "B": "A weights and cached proposals; post-processing and meter only",
+    "C": "32 channels, original training plus disjoint GAPS training performances; unobserved string IDs masked",
+    "D": "64 channels, original training only"
+  },
+  "training": [
+    "003_HSswc",
+    "008_PSswc",
+    "014_vSswc",
+    "017_Npswc",
+    "032_YN1wc",
+    "033_LN1wc",
+    "055_cV1wc",
+    "067_jV1wc",
+    "085_kf1wc",
+    "099_Zf1wc",
+    "117_cD1wc",
+    "146_NM1wc",
+    "149_MM1wc",
+    "164_LM1wc",
+    "296_6Sswc",
+    "304_Dc1wc",
+    "321_2f1wc",
+    "353_9k1wc",
+    "357_D41wc",
+    "360_341wc"
+  ],
+  "holdout": [
+    "051_rc1wc",
+    "118_VD1wc",
+    "222_W41wc",
+    "341_1M1wc",
+    "354_-k1wc"
+  ],
+  "fallback": [
+    "019_Vpswc",
+    "358_441wc",
+    "303_5N1wc"
+  ],
+  "policy": "Use all checksum-verified training files, rejecting broken alignments and masking nonannotated edges before fitting. Never fit/elect on holdout. Same optimizer step budget, validation clips, decoder calibration grid and frozen guard. Primary old benchmark is the 8 external performances. Select one arm by note F1 there subject to no >0.5 pp recall loss, no >1 pp F1 loss on 12 GuitarSet clips, no >2 additional misses on Moon. Break ties on bar F1. Compare all four once on new holdout afterwards. Scores are onset/pitch at 50 ms, beat group and downbeat at 70 ms. Report both all-audio and common reference span without modifying legacy scores."
+}

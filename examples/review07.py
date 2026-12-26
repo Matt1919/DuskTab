@@ -20,7 +20,7 @@ SECTIONS = [
     ('新增验证','new','6 段新增爵士与巴萨诺瓦伴奏，拟合和调参均未使用这些录音。'),
     ('开发样本','dev','上次的 6 段开发录音。含伴奏与即兴独奏。'),
     ('标准调弦补测','standard','月亮的原编配使用 Drop D。此处两个版本均假定标准调弦，不计入主表。')]
-def generate(DEST, OUT, PLAN, VERSIONS, NAMES, SECTIONS, reference, source):
+def generate(DEST, OUT, PLAN, VERSIONS, NAMES, SECTIONS, reference, source, enrich=None):
     DEST.mkdir(parents=True,exist_ok=True)
     records = [d for split in PLAN for d in read(OUT/(split+'.results.json'))]
     report,lines,stats=[],[],[]
@@ -64,7 +64,7 @@ def generate(DEST, OUT, PLAN, VERSIONS, NAMES, SECTIONS, reference, source):
                                    r['hits'],r['misses'],r['extras'],round(r['offset']*1000),c.get('repeat_extra',0),
                                    ' / '.join(r['miss']),' / '.join(r['extra'])])
                 values.extend(' / '.join(b[k]) for k in ('lost','restored','removed','added'))
-                if VERSIONS[-1]=='v08':
+                if VERSIONS[-1] in ('v08','v09'):
                     values.extend([b['counts'].get('repeat_ref',0),a['counts'].get('repeat_hit',0),b['counts'].get('repeat_hit',0)])
                 lines.append(values)
         group={}
@@ -78,15 +78,17 @@ def generate(DEST, OUT, PLAN, VERSIONS, NAMES, SECTIONS, reference, source):
         writer=csv.writer(f)
         header='分组 曲名 模式 参考小节 开始秒 结束秒 参考线秒 参考和弦'.split()
         fields='识别和弦 大小三和弦% 和弦性质% 扩展命中% 节奏F1 音符F1 命中 漏音 多音 最近小节线偏差ms 重复多音 漏音明细 多音明细'.split()
-        extra=['参考连拨','v07_命中连拨','v08_命中连拨'] if VERSIONS[-1]=='v08' else []
+        extra=['参考连拨',*[v+'_命中连拨' for v in VERSIONS]] if VERSIONS[-1] in ('v08','v09') else []
         writer.writerow(header+[v+'_'+field for v in VERSIONS for field in fields]+['新增漏音','找回音','去掉的多音','新增多音']+extra)
         writer.writerows(lines)
     (DEST/'summary.json').write_text(json.dumps(stats,ensure_ascii=False,indent=2),encoding='utf8')
-    payload=json.dumps(dict(groups=report,audio=audio),ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
     page=Path('examples/review07.html').read_text(encoding='utf8')
     for key,version in zip(('v07','v06'),reversed(VERSIONS)):
         page=page.replace(key,version).replace(key[:2]+'.'+key[2:],version[:2]+'.'+version[2:])
     page=page.replace('__SYNTH__',Path('src/guitar_poc/guitar.js').read_text(encoding='utf8'))
+    if enrich:
+        page=enrich(report,page)
+    payload=json.dumps(dict(groups=report,audio=audio),ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
     (DEST/'index.html').write_text(page.replace('__DATA__',payload),encoding='utf8')
     print(len(lines),len(audio),len(payload))
 

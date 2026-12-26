@@ -267,8 +267,17 @@ footer{padding-top:17px;overflow-wrap:anywhere;font-size:12px;color:var(--sub)}
 @media screen and (max-height:540px){#transport{position:static}}
 @media print{#tools,#practicePanel,#description,#tradeoff{display:none}#systems{padding:0}}
 
+#notices{font-size:12px;color:var(--sub);margin-top:12px}
+#notices summary{cursor:pointer;width:fit-content}
+#notices pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh;overflow:auto}
+@media print{#notices{display:none}}
 #studyNote{font-size:13px;color:var(--sub);margin:10px 0 0}#studyNote a{color:var(--accent)}
 @media print{#studyNote{display:none}}
+#timbreRow{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap;font-size:13px}
+#timbreRow label{display:flex;align-items:center;gap:6px}
+#timbreRow #bankState{font-size:12px}
+.tabColumn.hasArt{min-width:23px}.tabColumn .orn{color:#9c351e;font-weight:bold}
+@media(max-width:460px){#timbreRow{gap:5px}#timbreRow label{gap:4px}#timbreRow #bankState{flex-basis:100%}}
 </style></head><body>
 <main>
 <header>
@@ -303,6 +312,16 @@ footer{padding-top:17px;overflow-wrap:anywhere;font-size:12px;color:var(--sub)}
    <button id="follow" aria-pressed="true">跟随</button>
   </div>
  </div>
+ <div id="timbreRow" hidden>
+  <label id="timbreLabel">吉他音色<select id="timbre">
+   <option value="steel">民谣钢弦</option><option value="nylon">古典尼龙</option>
+   <option value="clean">电吉他清音</option><option value="synth" selected>原合成音色</option>
+  </select></label>
+  <label id="artLabel">演奏细节<select id="artMode">
+   <option value="base" selected>原连奏</option><option value="rc">智能装饰音</option>
+  </select></label>
+  <span id="bankState" role="status"></span>
+ </div>
  <div class="inline" id="status"><span id="now"></span><span id="live"></span></div>
 </div>
 <div id="tools">
@@ -320,7 +339,7 @@ footer{padding-top:17px;overflow-wrap:anywhere;font-size:12px;color:var(--sub)}
  <details><summary>分数怎么算？</summary></details>
 </div>
 <div id="reason"></div>
-<div id="compare" hidden><span id="diff"></span><button id="old">听 A · v0.7</button><button id="new">听 B · v0.8</button><button id="exitAB" hidden>结束对照</button></div>
+<div id="compare" hidden><span id="diff"></span><button id="old">听 A · v0.8</button><button id="new">听 B · v0.9</button><button id="exitAB" hidden>结束对照</button></div>
 <div id="hint"><div class="inline"><label>变调夹 <select id="capo" aria-label="变调夹"></select></label><button id="save">导出编配</button><button id="print">打印 / PDF</button></div>
 </div>
 </div>
@@ -333,8 +352,10 @@ footer{padding-top:17px;overflow-wrap:anywhere;font-size:12px;color:var(--sub)}
 </div>
 <div id="systems"></div>
 <footer></footer>
+<details id="notices"><summary>音色和许可</summary><pre>__NOTICES__</pre></details>
 <audio id="audio" preload="auto"></audio>
 </main>
+<script id="timbres" type="application/json">__TIMBRES__</script>
 <script id="data" type="application/json">__SCORE__</script>
 <script>
 __ARRANGER__

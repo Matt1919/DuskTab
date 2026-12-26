@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-const {arrange,shiftCost,grip} = require('../src/guitar_poc/arranger.js');
+const {arrange,shiftCost,grip,expressEvents,connectNotes} = require('../src/guitar_poc/arranger.js');
 const song = JSON.parse(require('node:fs').readFileSync(0,'utf8'));
 const original = JSON.stringify(song);
 const names = Object.keys(song.shapes);
@@ -163,6 +163,43 @@ const lowered=capture();
 assert.equal(lowered.events[0].frets[0],0);
 assert.equal(lowered.events[0].pitches[0],38);
 assert.equal(lowered.openStrings[0],38);
+assert.equal(lowered.events[0].velocities,undefined);
+const pair=[
+  {time:0,pitches:[40,59],strings:[6,2],delays:[0,.01],durations:[.4,.4],velocity:.6},
+  {time:.25,pitches:[43],strings:[6],delays:[0],durations:[.5],velocity:.7}
+];
+const timing=e=>[e.time,e.pitches,e.strings,e.delays];
+const before=JSON.stringify(pair.map(timing));
+expressEvents(pair,{'0-40':[.8,.5,'ring'],'100-59':[.52,.9,'ring']},.6);
+assert.equal(JSON.stringify(pair.map(timing)),before);
+assert.deepEqual(pair[0].durations,[.25,.52]);
+assert.deepEqual(pair[0].velocities,[.5,.9]);
+assert.deepEqual(pair[0].releases,['repluck','ring']);
+assert.equal(pair[0].until,.53);
+assert.equal(pair[1].until,.6);
+assert.deepEqual(pair[1].velocities,[.7]);
+const levels=new Array(100).fill(-15);
+const prepare=()=>JSON.parse(JSON.stringify(pair));
+const cross=connectNotes(prepare(),levels,'cross');
+assert.equal(cross[0].resonate,false);
+assert.equal(cross[1].joins[0].attack,.005);
+assert(cross[0].joins[0].from<.25&&cross[0].joins[0].to>.25);
+const played=connectNotes(prepare(),levels);
+assert.equal(played[0].resonate,true);
+assert(played[0].joins[0].to<=.272);
+assert.equal(played[0].joins[1],null);
+assert(played[1].joins[0].attack>cross[1].joins[0].attack);
+assert.equal(JSON.stringify(played.map(timing)),before);
+const different=prepare();
+different[1].strings=[5];
+assert(connectNotes(different,levels)[0].joins[0].to>.29);
+const gap=levels.slice();
+gap.fill(-45,21,25);
+assert.equal(connectNotes(prepare(),gap)[0].joins[0],null);
+const damped=prepare();
+damped[0].releases[0]='damped';
+assert.equal(connectNotes(damped,levels)[0].joins[0],null);
+assert.equal(connectNotes(damped,levels,'cross')[0].joins[0],null);
 for(const p of [tab,lowered,capture(100,3,false)]){
   for(const e of p.events){
     assert.equal(new Set(e.strings).size,e.strings.length);
@@ -170,4 +207,32 @@ for(const p of [tab,lowered,capture(100,3,false)]){
     for(const [i,s] of e.strings.entries())
       assert.equal(p.openStrings[6-s]+p.capo+e.frets[6-s],e.pitches[i]);
   }
+}
+
+{
+  const {ornamentNotes} = require('../src/guitar_poc/arranger.js');
+  const link = (p, q, kind, s=6, capo=0, opens=tuning, hold=.3) => {
+    const event = (time, pitch, string) => ({
+      time, pitches:[pitch], strings:[string], delays:[0], durations:[hold], joins:[{to:true}]
+    });
+    const events = [event(0, p, 6), event(.3, q, s)];
+    const before = JSON.stringify(events);
+    assert.equal(ornamentNotes(events, null, opens, capo), events);
+    assert.equal(JSON.stringify(events), before);
+    const hints = {['0-'+p+'/3000-'+q]:{kind, span:.08}};
+    ornamentNotes(events, hints, opens, capo);
+    assert.deepEqual(events.map(e=>e.pitches[0]), [p, q]);
+    return events.map(e=>e.art[0]?.kind || null);
+  };
+  const plain = [null, null];
+  assert.deepEqual(link(42,45,'slide'), ['slide','arrival']);
+  assert.deepEqual(link(42,45,'slide',5), plain);
+  assert.deepEqual(link(42,45,'slide',6,2), plain);
+  assert.deepEqual(link(40,43,'slide'), plain);
+  assert.deepEqual(link(40,43,'slide',6,0,[38,...tuning.slice(1)]), ['slide','arrival']);
+  assert.deepEqual(link(40,43,'hammer'), [null,'hammer']);
+  assert.deepEqual(link(43,40,'pull'), [null,'pull']);
+  assert.deepEqual(link(43,40,'hammer'), plain);
+  assert.deepEqual(link(40,43,'pull'), plain);
+  assert.deepEqual(link(42,45,'hammer',6,0,tuning,.1), plain);
 }

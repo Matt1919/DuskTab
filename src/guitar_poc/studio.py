@@ -123,11 +123,11 @@ class Studio(ThreadingHTTPServer):
                 continue
         return recent
 
-    def analyze(self, work, title, audio, lyrics, key, scene):
+    def analyze(self, work, title, audio, lyrics, key, scene, variant='B'):
         try:
             dest = Path(work.name)/'chart'
             args = [sys.executable, '-u', '-m', 'guitar_poc.cli', 'chart', str(audio),
-                    '--out', str(dest), '--title='+title, '--scene', scene]
+                    '--out', str(dest), '--title='+title, '--scene', scene, '--variant',variant]
             if self.models:
                 args.extend(['--models', str(self.models)])
             if lyrics:
@@ -213,6 +213,10 @@ class Handler(BaseHTTPRequestHandler):
         if not self.allow():
             return self.reply({}, 403)
         s = self.server
+        bank = re.fullmatch(r'/src/guitar_poc/sounds/(steel|nylon|clean)\.js', self.path)
+        if bank:
+            return self.reply((HERE/'sounds'/bank[1]).with_suffix('.js').read_bytes(),
+                              mime='text/javascript')
         if self.path == '/sunset.svg':
             return self.reply((HERE/'sunset.svg').read_bytes(),mime='image/svg+xml')
         if self.path == '/':
@@ -222,12 +226,33 @@ class Handler(BaseHTTPRequestHandler):
             home = home.replace('__LOCALE__', (HERE/'locale.js').read_text(encoding='utf8'))
             return self.reply(s.bind_level(home.encode()), mime='text/html')
         if self.path == '/state':
-            return self.reply(dict(job=s.job, demo=bool(s.demo and s.demo.is_file()),
+            from .neural import available
+            return self.reply(dict(job=s.job, variants=available(), demo=bool(s.demo and s.demo.is_file()),
                                    moon=bool(s.moon and s.moon.is_file()),
                                    solos=bool(s.solos and s.solos.is_file()),
                                    review=bool(s.review and (s.review/'index.html').is_file()),
+                                   listening=bool(s.review and (s.review/'listen.html').is_file()),
+                                   expressive=bool(s.review and (s.review/'express.html').is_file()),
+                                   smooth=bool(s.review and (s.review/'smooth.html').is_file()),
+                                   rc=bool(s.review and (s.review/'rc.html').is_file()),
                                    history=[] if s.lock.locked() else s.history()))
-        if s.review and self.path in ('/review/index.html','/review/bars.csv'):
+        if s.review and re.fullmatch(r'/review/(?:listen|express|smooth|rc)-data/[0-9]{2}\.js', self.path):
+            file = s.review.joinpath(*self.path.split('/')[-2:])
+            if not file.is_file():
+                return self.reply({},404)
+            return self.reply(file.read_bytes(),mime='text/javascript')
+        if s.review and self.path in ('/review/rc.html','/review/rc-report.html',
+                                      '/review/rc-techniques.csv','/review/rc-totals.csv','/review/rc-bars.csv',
+                                      '/review/smooth.html','/review/smooth-report.html',
+                                      '/review/smooth-totals.csv','/review/smooth-bars.csv',
+                                      '/review/smooth-transitions.csv','/review/smooth-moon.csv',
+                                      '/review/express.html','/review/express-report.html',
+                                      '/review/express-totals.csv','/review/express-bars.csv',
+                                      '/review/express-notes.csv','/review/express-moon.csv','/review/express-detail.csv',
+                                      '/review/listen.html','/review/listen-report.html',
+                                      '/review/listen-totals.csv','/review/listen-notation.csv','/review/listen-routing.csv',
+                                      '/review/listen-bars.csv','/review/index.html','/review/results.html','/review/tracks.csv',
+                                      '/review/bars.csv','/review/arms.csv','/review/moon.csv'):
             file = s.review/self.path.split('/')[-1]
             if not file.is_file():
                 return self.reply({},404)
@@ -242,6 +267,10 @@ class Handler(BaseHTTPRequestHandler):
                 path = s.root/key/'index.html'
             if path and path.is_file():
                 page = path.read_bytes()
+                if key == 'demo' and route[1] == 'save':
+                    from .chart import offline_banks
+                    marker = b'<script id="timbres" type="application/json">'
+                    page = page.replace(marker + b'"external"', marker + offline_banks().encode(), 1)
                 if route[1]=='view':
                     nav = '<a class="home" href="/">‹ 回到工作台</a>'
                     page = s.bind_level(page.replace(b'<header>', b'<header>'+nav.encode(), 1))
@@ -282,10 +311,14 @@ class Handler(BaseHTTPRequestHandler):
             scene = self.headers.get('X-Guitar-Scene','mix')
             if scene not in SCENES:
                 raise ValueError('请选择有效的录音类型。')
+            from .neural import available
+            variant=self.headers.get('X-DuskTab-Variant','B') if scene in ('solo','drop_d') else 'B'
+            if variant not in available():
+                raise ValueError('请选择已安装的模型。')
             title, path, lyrics = read_upload(self, Path(work.name))
             key = datetime.now().strftime('%Y%m%d-%H%M%S-')+secrets.token_hex(4)
             s.job = dict(key=key, state='running', title=title, stage='加载本机模型')
-            threading.Thread(target=s.analyze, args=(work,title,path,lyrics,key,scene), daemon=False).start()
+            threading.Thread(target=s.analyze, args=(work,title,path,lyrics,key,scene,variant), daemon=False).start()
             handed_off = True
         except (OSError, ValueError, sf.LibsndfileError) as err:
             msg = str(err) if type(err) is ValueError else '文件无法解码，请检查音频格式。'

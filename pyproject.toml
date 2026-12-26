@@ -1,13 +1,14 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "guitar-transcription-poc"
-version = "0.8.0"
+version = "1.0.0"
 description = "DuskTab turns recordings into playable guitar tabs and chord charts with adjustable practice arrangements"
 requires-python = ">=3.11,<3.12"
-license = "MIT"
+license = "PolyForm-Noncommercial-1.0.0"
+license-files = ["LICENSE", "LICENSE-MIT.txt", "NOTICE.md", "THIRD_PARTY.md", "ATTRIBUTION.md"]
 authors = [{name = "Andy Wang"}]
 readme = "README.md"
 dependencies = ["numpy>=1.26,<2", "soundfile>=0.12,<0.15", "scipy>=1.11,<2", "pretty-midi>=0.2.10,<0.3"]
@@ -34,4 +35,4 @@ chart = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-guitar_poc = ["guitar08.onnx", "*.json", "*.sha256", "*.html", "*.js", "*.svg", "*.css", "vendor/LICENSE*", "vendor/open_clip/*.gz", "vendor/open_clip/model_configs/*.json"]
+guitar_poc = ["sounds/*.js", "sounds/*.txt", "sounds/*.md", "guitar08.onnx", "*.json", "*.sha256", "*.html", "*.js", "*.svg", "*.css", "vendor/LICENSE*", "vendor/open_clip/*.gz", "vendor/open_clip/model_configs/*.json"]

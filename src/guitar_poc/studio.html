@@ -73,7 +73,7 @@ __BRAND__
 __PROFILE__
 <section id="drop">
 <img class="illustration" alt="" src="/sunset.svg">
-<div class="plate"><b>v0.8</b> LOCAL STUDIO</div>
+<div class="plate"><b>v1.0</b> LOCAL STUDIO</div>
 <h1>从录音到吉他谱</h1>
 <p>拖入 MP3、WAV 或 FLAC，选好即开始。</p>
 <div class="row controls">
@@ -82,6 +82,10 @@ __PROFILE__
 <input type="file" id="words" accept=".lrc,.txt" hidden>
 </div>
 <div id="sceneTip" hidden></div>
+<label id="modelPicker" hidden><span>识别方案</span> <select id="variant" aria-label="识别方案">
+<option value="B">B · v0.9 减少重复</option><option value="A">A · v0.8 原版</option>
+<option value="C" hidden>C · 增加训练数据</option><option value="D" hidden>D · 增加参数</option>
+</select></label>
 <div id="mic">
 <div class="actions">
 <button class="primary" id="choose"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>选择歌曲</button>
@@ -94,17 +98,17 @@ __PROFILE__
 </section>
 <section id="task" role="status" hidden><div class="belt"><h3 id="stage"></h3><a id="open" hidden>打开谱面 →</a></div><p id="detail"></p><progress></progress></section>
 <section class="box" id="library" hidden><div class="belt"><h2>我的曲谱</h2><small id="total"></small></div><div id="history"></div></section>
-<section class="box" id="examples" hidden><div class="belt"><h2>示例曲谱</h2><a id="review" href="/review/index.html" hidden>逐小节试听 ↗</a></div>
+<section class="box" id="examples" hidden><div class="belt"><h2>示例曲谱</h2><div class="row"><a id="review" href="/review/index.html" hidden>逐小节试听 ↗</a></div></div>
 <div id="studies" hidden>
 <a class="demo" id="demo" href="/view/demo#red-river"><span><svg aria-hidden="true" viewBox="0 0 72 72"><rect width="72" height="72" fill="#da945b"/><circle cx="45" cy="26" r="15" fill="#ffdfa3"/><path d="M0 26 34 43 72 23V72H0Z" fill="#914630"/><path d="M0 34 37 48 72 36V72H0Z" fill="#45281f"/><path d="M41 45Q4 51 37 55T22 72H50Q75 56 40 53T45 45Z" fill="#f7b96b"/></svg></span><div><strong>Red River Valley</strong><small>稳定扫弦</small></div><em>入门</em><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
 <a class="demo" id="farewell" href="/view/demo#farewell"><span><svg aria-hidden="true" viewBox="0 0 72 72"><rect width="72" height="72" fill="#e3c398"/><circle cx="26" cy="30" r="12" fill="#b0422d"/><path d="M0 45Q26 34 72 40V72H0" fill="#9f795b"/><path d="M0 53L72 43V72H0" fill="#44352a"/><path d="M-2 66 58 46 34 72M15 64l30-10M21 69l17-7" stroke="#ccaa7a" stroke-width="2" fill="none"/><path d="M52 44V12m-7 5h14M34 46V27m-5 4h10M0 38Q25 39 34 31T52 17Q61 21 72 18" stroke="#44352a" fill="none"/></svg></span><div><strong>送别</strong><small>低音与旋律</small></div><em>中级</em><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
 <a class="demo" id="greensleeves" href="/view/demo#greensleeves"><span><svg aria-hidden="true" viewBox="0 0 72 72"><rect width="72" height="72" fill="#4c2925"/><circle cx="37" cy="32" r="25" fill="#c25637"/><path d="M0 65V23Q18-2 36 13Q55-2 72 23V72H0Z" fill="none" stroke="#e5ac76"/><path d="M0 58 13 48 24 53 35 38 51 43 72 25V72H0Z" fill="#1f1917"/><path d="M10 60V31l5-12 5 12V60M32 45V24l4-10 4 10V45M53 51V35l4-11 4 11V51" fill="#1f1917"/><path d="M36 24v8M15 34v5M57 37v5" stroke="#e4bf87" stroke-width="2"/></svg></span><div><strong>Greensleeves</strong><small>三拍指弹</small></div><em>进阶</em><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
 </div>
-<details id="extras" hidden><summary>更多本地曲谱</summary><a id="moon" href="/view/moon" hidden>月亮代表我的心</a><a id="solos" href="/view/solos" hidden>八首吉他独奏</a></details>
+<details id="extras" hidden><summary>更多本地曲谱</summary><a id="moon" href="/view/moon" hidden>月亮代表我的心</a><a id="solos" href="/view/solos" hidden>十三首吉他独奏</a></details>
 </section>
 <footer><details><summary>导入与保存</summary><p>4 秒至 10 分钟 · 最大 96 MB</p><p>先选 LRC 或英文 TXT</p>
 <p>音频只在本机分析，生成的离线谱含原音频，保存在项目的 output/my-songs。请使用有权处理的素材。</p>
-<p>未添加歌词时生成纯和弦谱。停止录音后开始分析。服务闲置 30 分钟后自动退出，也可点右上角退出。</p></details><small>本机运行 · v0.8</small></footer>
+<p>未添加歌词时生成纯和弦谱。停止录音后开始分析。服务闲置 30 分钟后自动退出，也可点右上角退出。</p></details><small>本机运行 · v1.0</small></footer>
 </main>
 <script>
 'use strict';
@@ -119,6 +123,7 @@ const tips={
  band:'从混音提取合并吉他，优先保留高低声部，最多同时四个音。'
 };
 $('scene').onchange=()=>{
+ $('modelPicker').hidden=!['solo','drop_d'].includes($('scene').value);
  $('sceneTip').textContent=tips[$('scene').value];
  $('sceneTip').hidden=$('scene').value==='mix';
 };
@@ -149,7 +154,7 @@ function draw(values){
 draw();
 function lock(value){
  busy=value;
- for(const id of ['choose','record','lyric','clear','quit','scene']) $(id).disabled=value;
+ for(const id of ['choose','record','lyric','clear','quit','scene','variant']) $(id).disabled=value;
  for(const id of ['demo','review','moon','solos','farewell','greensleeves']) $(id).style.pointerEvents=value?'none':'';
 }
 function message(title,detail='',fail=false){
@@ -172,6 +177,7 @@ $('words').onchange=()=>{
  $('lyricName').hidden=false;$('lyricName').textContent=lyrics.name;$('clear').hidden=false;
 };
 function list(s){
+ for(const opt of $('variant').options) opt.hidden=!(s.variants||['A','B']).includes(opt.value);
  $('examples').hidden=!(s.demo||s.moon||s.review||s.solos);$('library').hidden=!s.history.length;
  $('solos').hidden=!s.solos;
  $('studies').hidden=!s.demo;$('extras').hidden=!(s.moon||s.solos);
@@ -221,7 +227,7 @@ async function send(file,title){
     meta.lyrics=await lyrics.text();
   }
   const json=new Blob([JSON.stringify(meta)]);
-  const r=await fetch('/analyze',{method:'POST',headers:{...headers,'X-Guitar-Scene':$('scene').value,'X-Meta-Size':String(json.size)},body:new Blob([json,file])});
+  const r=await fetch('/analyze',{method:'POST',headers:{...headers,'X-Guitar-Scene':$('scene').value,'X-DuskTab-Variant':$('variant').value,'X-Meta-Size':String(json.size)},body:new Blob([json,file])});
   const job=await r.json();
   if(!r.ok)throw Error(job.message||'音频无法读取。');
   pending=job.key;resetLyrics();poll();

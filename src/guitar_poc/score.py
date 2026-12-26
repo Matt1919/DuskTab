@@ -133,11 +133,20 @@ def smooth(probs, positions):
     return path[::-1]
 
 
-def build_score(raw, meter=None):
+def build_score(raw, meter=None, *, refine=None):
     from .performance import select_attacks, review_harmony
     scene = raw.get('scene', 'mix')
+    if refine is None:
+        refine = raw.get('variant','B')=='B'
+    refine = refine and raw.get('attack_review', {}).get('model')=='guitar08' and scene in ('solo','drop_d')
+    if refine:
+        from .refine import clean, revise_grid
+        raw = clean(raw)
     groups = select_attacks(raw, scene)
-    bars, meter = grid(raw, meter)
+    bars, chosen = grid(raw, meter)
+    if refine and meter is None:
+        bars, chosen = revise_grid(raw, bars, chosen)
+    meter = chosen
     q = np.asarray(raw['probabilities'])
     t = np.arange(len(q))*raw['chord_step']
     local, pos = [], []
@@ -217,6 +226,7 @@ def build_score(raw, meter=None):
     audit['triad_reviews'] = review_harmony(result, groups, LABELS, scene)
     if 'attack_review' in raw:
         audit.update(attack_review=raw['attack_review'],recovered=len(raw['recovered']))
+        audit['variant']=raw.get('variant','B' if refine else 'A')
     if len(raw['beats'])>1 and np.median(np.diff(raw['beats']))<=.18:
         audit['folded_pulse']=True
     if audit.get('enabled'):

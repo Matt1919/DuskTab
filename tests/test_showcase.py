@@ -1,4 +1,4 @@
-"""Regression checks for the public, self-contained songbook."""
+"""Regression checks for the three public studies and their guitar samples."""
 import base64
 import io
 import json
@@ -29,6 +29,22 @@ class PublicStudies(unittest.TestCase):
         self.assertEqual([(song['meter'], len(song['bars'])) for song in self.songs],
                          [(4, 16), (4, 16), (3, 32)])
         self.assertAlmostEqual(self.songs[2]['bpm'], 114)
+
+    def test_sample_banks(self):
+        from guitar_poc.chart import offline_banks
+        banks = json.loads(offline_banks())
+        self.assertEqual(set(banks), {'steel', 'nylon', 'clean'})
+        for name, bank in banks.items():
+            with self.subTest(bank=name):
+                self.assertEqual(set(map(int, bank)), set(range(38, 85)))
+                for rows in bank.values():
+                    velocities = set()
+                    for low, high, encoded in rows:
+                        velocities.update(range(low, high + 1))
+                        info = sf.info(io.BytesIO(base64.b64decode(encoded, validate=True)))
+                        self.assertEqual((info.format, info.samplerate, info.channels), ('FLAC', 24000, 1))
+                        self.assertGreater(info.frames, 100)
+                    self.assertTrue(set(range(1, 128)).issubset(velocities))
 
     def test_self_contained_guitar_studies(self):
         for song in self.songs:

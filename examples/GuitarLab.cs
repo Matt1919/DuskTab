@@ -18,10 +18,10 @@ class GuitarLab {
             if (!File.Exists(python)) throw new Exception("Missing local Python runtime. See README.md.");
             var start = new ProcessStartInfo(python,
                 "-u -m guitar_poc.studio --models output/sources --library " +
-                (test ? "output/qa-v08/library" : "output/my-songs") +
-                " --demo play/index.html --moon output/moon-v08/index.html" +
-                " --solos output/solos-v08/index.html" +
-                " --review output/review-v08" + (test ? " --no-browser" : ""));
+                (test ? "output/qa-v09/library" : "output/my-songs") +
+                " --demo play/index.html --moon output/moon-v09/index.html" +
+                " --solos output/solos-v09/index.html" +
+                " --review output/review-v09" + (test ? " --no-browser" : ""));
             start.WorkingDirectory = root;
             start.UseShellExecute = false;
             start.CreateNoWindow = true;
