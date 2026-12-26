@@ -1,0 +1,122 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guitar Lab · 逐小节实测</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#173735;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1120px;margin:auto;padding:28px 24px 64px}header,.top,.changes,.actions,nav{display:flex;align-items:center;gap:9px 12px;flex-wrap:wrap}
+header,.top{justify-content:space-between}header{border-bottom:1px solid #c4d5ce;padding-bottom:12px;letter-spacing:2px;font-size:13px;font-weight:700}
+h1{margin:18px 0 0;font-size:clamp(25px,4vw,36px)}h2{font-size:18px;margin:0}p{margin:6px 0 14px}a{letter-spacing:normal;color:#176456}small,p,summary{color:#4a6962}button,select{font:inherit;font-size:14px;padding:7px 12px;border-radius:8px;background:#fffefa;border:1px solid #bfd2c8;color:#194c42;cursor:pointer;max-width:100%}
+button:hover,button.active,tr.active{background:#d2f0dc}nav .active{background:#154d43;color:white}#scores{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat{background:#fffefa;border:1px solid #d5e3d8;padding:12px 15px;border-radius:13px}.stat strong{display:block;font-size:24px;font-family:Georgia,serif}.stat b{color:#00745d}.stat small{display:block}.stat i{font-style:normal;color:#8c9f96;font-size:16px}
+.listen{background:#113c38;color:white;padding:16px 18px;border-radius:14px;margin-top:12px}.listen small{color:#b9dbcf}.listen button{background:#184a44;border-color:#669287;color:white}.listen button.active{background:#c0f0d4;color:#143e36}.listen #spot{font-size:18px;font-weight:bold}.actions{margin:9px 0}.strip{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}.strip button{padding:4px 8px;min-width:34px;font-size:13px}
+#details{margin:10px 0;padding:10px 14px;background:white;border:1px solid #dae5dc;border-radius:12px;overflow-wrap:anywhere}
+.line{display:grid;grid-template-columns:92px 1fr;padding:4px 0;border-bottom:1px solid #e6eee8}.line:last-child{border:none}.line code{font:13px/1.7 Consolas,monospace}.miss{color:#a24c27}.extra{color:#6b4b8e}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px;white-space:nowrap;background:#fffefa}td,th{border-bottom:1px solid #d6e2da;padding:8px 11px}th{color:#40675d}tbody tr{cursor:pointer}tbody tr:hover{background:#ecf9ed}.table{overflow:auto;border-radius:11px;margin-top:8px}summary{cursor:pointer;font-weight:600}details{margin:14px 0}#compare{color:#bce5d6}
+@media(max-width:695px){main{padding:16px 12px}#scores{grid-template-columns:repeat(2,1fr)}.stat{padding:9px}.stat strong{font-size:20px}.line{grid-template-columns:72px 1fr}nav button,.listen button{font-size:13px;padding:6px 8px}nav{gap:6px}.listen{padding:12px}}
+</style></head><body><main>
+<header><span>GUITAR LAB　 /　 0.6</span><a href="bars.csv" download>导出全部小节 CSV ↓</a></header>
+<h1>哪一拍听对了，哪一个音漏了</h1>
+<p>3 首真人独奏、15 段吉他演奏和 3 段中文曲谱回放。按参考谱的小节切分，比较 v0.5 原曲律动与 v0.6 逐音六线谱。</p>
+<nav id="groups"></nav><div id="scores"></div>
+<div class="top"><h2 id="scope"></h2><select id="track" aria-label="选曲"></select></div>
+<p id="note"></p>
+<p id="trackStats"></p>
+<div class="listen">
+<div class="top"><span id="spot"></span><small id="time"></small></div>
+<div class="actions"><button id="source"></button><button id="old">A · v0.5</button><button id="new">B · v0.6</button><button id="drop" hidden>补测 · Drop D</button><button id="stop">停止</button><span id="status"></span></div>
+<div id="compare"></div></div>
+<div class="strip" id="numbers"></div><div id="details"></div>
+<div class="top"><h2>本段逐小节结果</h2><small>每格从 v0.5 到 v0.6，点击任一行定位</small></div>
+<div class="table"><table><thead><tr><th>小节</th><th>原谱 / 演奏标注</th><th>v0.5 和弦</th><th>v0.6 和弦</th><th>和弦 %</th><th>节奏 F1</th><th>音高＋起音 F1</th><th>漏音 / 多音</th></tr></thead><tbody id="rows"></tbody></table></div>
+<details><summary>人声过滤和双吉他合并效果</summary>
+<p>三段独立吉他叠加等响度人声的受控测试中，分离前的 SI-SDR 接近 0 dB，分离后分别为 12.15、13.47 和 13.69 dB。数值越大，输出越接近干净的目标吉他。叠加的人声来自已分离的人声轨，结果不能推断餐厅实录效果。</p>
+<p>两段双吉他叠加其他乐器的测试，目标是合并全部吉他。第一段分离质量从 3.09 升至 12.10 dB，第二段仅从 2.90 到 2.99 dB。第二段 v0.6 音符 F1 从 35.5 升至 52.5，但节奏 F1 从 81.6 降到 77.4。失真、鼓击和重叠声部仍可能被误识别。</p></details>
+<details><summary>怎样看这些分数</summary>
+<p>上方四个数字汇总当前样本组，下面的表只显示所选曲目。和弦按时间交集计算，比较实音的根音和大小三和弦类型，七和弦等归到对应大小三和弦，转位不另扣分。挂留、五和弦、半减等无法归类的标签保留在分母。N 表示没有确认和弦。独奏参考和声可能来自伴奏谱，仅靠单旋律无法完整推断。</p>
+<p>节奏统计起音组，55 毫秒内的同时发声归为一组，匹配容差 70 毫秒。音符须在 50 毫秒内同时匹配音高与八度，不评持续时间和指法。F1 兼顾漏音和多音。小节线另按 70 毫秒匹配，不要求软件的小节编号与原谱相同。跨小节匹配按参考起音归入小节。— 表示没有可评分事件。</p>
+<p>音符列表按“小节内秒数 / 实音音高”排列。试听只播放该小节内起音的编配事件，原声可能含上小节的延音。小节中的音符密度、演奏者与速度都会影响结果。每段默认定位新版音符 F1 较低的一节。“中文 · 谱面回放”分组采用手工录入的编曲片段和采样音色回放。《月亮代表我的心》为真人独奏。</p></details>
+<small>具名独奏与配套谱来自 <a href="https://huggingface.co/datasets/xavriley/GAPS">GAPS</a>。其余真人录音与标注源自 <a href="https://zenodo.org/records/3371780">GuitarSet</a>，Qingyang Xi 等。中文指弹谱由 Guitartoday 编配，见 <a href="https://www.fingerstyle-guitar-today.com/jasmine-flower-fingerstyle-guitar-tab">茉莉花</a>、
+<a href="https://www.fingerstyle-guitar-today.com/qing-tian-fingerstyle-guitar-tab">晴天</a>、<a href="https://www.fingerstyle-guitar-today.com/hong-dou-fingerstyle-guitar-tab">红豆</a>。仅作本地评测，请勿分发内嵌音频。</small>
+</main><script id="data" type="application/json">__DATA__</script>
+<script>
+__SYNTH__
+const $=id=>document.getElementById(id),data=JSON.parse($('data').textContent);
+$('data').remove();
+const keys=['chord','rhythm','pitch','bar'],labels=['和弦吻合率 %','节奏 F1','音高＋起音 F1','小节线 F1'];
+let group,song,row,ctx,voice,source,id=0,timer,cache=null;
+function el(parent,tag,text,cls){const node=document.createElement(tag);if(cls)node.className=cls;if(text!=null)node.textContent=text;parent.append(node);return node}
+const join=a=>a.join(' → ')||'—';
+const pc='C C# D Eb E F F# G Ab A Bb B'.split(' ');
+const fmt=n=>n==null?'—':n.toFixed(1);
+function stop(){
+ id++;clearTimeout(timer);if(source){try{source.stop()}catch{}source=null}voice?.silence();
+ $('status').textContent='';for(const b of document.querySelectorAll('.actions button'))b.classList.remove('active');
+}
+async function listen(k){
+ stop();const token=id;
+ try{
+ ctx??=new AudioContext();await ctx.resume();if(token!==id)return;
+ voice??=guitarVoice(ctx);
+ const {begin,end}=row;
+ $(k).classList.add('active');$('status').textContent='播放中';
+ if(k==='source'){
+  if(!cache){const x=await ctx.decodeAudioData(Uint8Array.from(atob(song.recording),c=>c.charCodeAt(0)).buffer);if(token!==id)return;cache=x}
+  source=ctx.createBufferSource();source.buffer=cache;source.connect(ctx.destination);source.start(0,begin,end-begin);
+ }else{
+  const start=ctx.currentTime+.02;
+  for(const [t,z,stroke,pitches,strings,velocity,delays,durations] of song[k==='old'?'v05':k==='drop'?'drop_d':'v06'].audio){
+   if(t>=begin&&t<end)voice.play({time:t,until:Math.min(end,z),stroke,pitches,strings,velocity,delays,durations},start+t-begin,1);
+  }
+ }
+ timer=setTimeout(stop,1000*(end-begin)+80);
+ }catch(e){$('status').textContent='播放失败，请用 Chrome 或 Edge 打开。'}
+}
+for(const k of ['old','new','source','drop'])$(k).onclick=()=>listen(k);
+$('stop').onclick=stop;
+function choose(i){
+ stop();row=song.v06.bars[i];const previous=song.v05.bars[i];
+ $('spot').textContent='第 '+row.bar+' 小节 · '+song.name;
+ $('time').textContent=row.begin.toFixed(2)+' – '+row.end.toFixed(2)+' 秒';
+ $('compare').textContent=(row.ref.length?'参考 '+join(row.ref):'原谱无和弦标记')+'　 /　v0.6 '+join(row.pred)+'　 /　音符 F1 '+fmt(previous.pitch)+' → '+fmt(row.pitch)+(song.drop_d?'　 /　Drop D '+fmt(song.drop_d.bars[i].pitch):'');
+ for(const parent of [$('numbers'),$('rows')])Array.from(parent.children).forEach((x,k)=>x.classList.toggle('active',k===i));
+ $('details').replaceChildren();
+ function line(title,content,cls){const r=el($('details'),'div',null,'line');el(r,'b',title,cls);el(r,'code',content||'—')}
+ const render=notes=>notes.filter(([t])=>t>=row.begin&&t<row.end).map(([t,m])=>(t-row.begin).toFixed(2)+'/'+pc[m%12]+(Math.floor(m/12)-1)).join(' · ');
+ line('参考音',render(song.ref));line('v0.5',render(song.v05.notes));line('v0.6',render(song.v06.notes));
+ if(song.drop_d)line('Drop D',render(song.drop_d.notes));
+ line('新版漏音',row.miss.slice().sort().join(' · '),'miss');line('新版多音',row.extra.slice().sort().join(' · '),'extra');
+}
+function track(i){
+ cache=null;song=group.tracks[i];
+ $('drop').hidden=!song.drop_d;
+ $('old').disabled=!!song.v05.failure;
+ $('old').textContent=song.v05.failure?'v0.5 未出谱':'A · v0.5';
+ const summary=song.v06.summary;
+ const count=summary.hits+summary.misses;
+ $('trackStats').textContent='本曲 v0.6　音符 F1 '+fmt(summary.pitch)+'　节奏 F1 '+fmt(summary.rhythm)+
+  (summary.chord==null?'':'　和弦 '+fmt(summary.chord)+'%')+'　匹配 '+summary.hits+' / '+count+
+  '　漏 '+summary.misses+'　多 '+summary.extras+'　软件分段 '+song.v06.starts.length+' / 原谱 '+song.v06.bars.length+
+  (song.drop_d?'　｜　Drop D 音符 F1 '+fmt(song.drop_d.summary.pitch):'')+
+  (song.v05.failure?'　｜　旧版拍点过密，无法出谱。新版合并密集拍点后生成。':'');
+ if(song.v05.failure)$('old').title=song.v05.failure;else $('old').removeAttribute('title');
+ $('source').textContent=song.real?'听真人原声':'听参考谱回放';
+ $('numbers').replaceChildren();$('rows').replaceChildren();
+ let worst=0;
+ song.v06.bars.forEach((r,k)=>{
+  const a=song.v05.bars[k], tr=el($('rows'),'tr');tr.onclick=()=>choose(k);
+  if((r.pitch??101)<(song.v06.bars[worst].pitch??101))worst=k;
+  el($('numbers'),'button',r.bar).onclick=()=>choose(k);
+  for(const text of [r.bar,join(r.ref),join(a.pred),join(r.pred),...keys.slice(0,3).map(x=>fmt(a[x])+' → '+fmt(r[x])),r.misses+' / '+r.extras])el(tr,'td',text);
+ });
+ choose(worst);
+}
+function show(i){
+ group=data[i];
+ Array.from($('groups').children).forEach((b,j)=>b.classList.toggle('active',i===j));
+ $('scores').replaceChildren();$('track').replaceChildren();
+ keys.forEach((key,j)=>{const d=el($('scores'),'div',null,'stat');el(d,'small',labels[j]);const s=el(d,'strong',fmt(group.stats.v05[key]));el(s,'i',' → ');el(s,'b',fmt(group.stats.v06[key]));});
+ $('scope').textContent='本组共 '+group.tracks.length+' 段 · '+group.count+' 个参考小节'+(i===3?' · 上方仅汇总两版均成功的 2 首':'');
+ $('note').textContent=['按谱弹奏的独立吉他伴奏，未加入人声。','演奏者在既定和声上即兴。单独的旋律常常不足以确认和弦。','每首选 8 小节，均为指弹编配谱的采样回放。红豆按变调夹 2 品换算实音。','GAPS 提供对齐音符和小节线，未标和弦。主表按标准调弦。《月亮代表我的心》另有 Drop D 补测。','这 6 段用于检查错误和改进算法，单独列示。'][i];
+ group.tracks.forEach((t,k)=>$('track').add(new Option(t.name,k)));track(0);
+}
+data.forEach((g,i)=>el($('groups'),'button',g.title).onclick=()=>show(i));$('track').onchange=()=>track(+$('track').value);show(3);
+</script></body></html>

@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DuskTab · 弹唱谱</title>
+<style>
+:root{--ink:#27211b;--accent:#8c3021;--lite:#f1e2cd;--rust:#ac4e21;--sub:#706350;--rule:#d8cbb7;--paper:#fffefa}
+*{box-sizing:border-box}
+body{color:var(--ink);margin:0;background:#f4ecdf;font:15px/1.48 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:1120px;padding:24px 38px 50px;margin:12px auto;background:var(--paper);box-shadow:0 5px 40px #30261f0a}
+h1,h2,p{margin:0}h1{font:700 clamp(32px,5vw,49px)/1.15 Georgia,serif;letter-spacing:-.035em;margin:8px 0}
+.brand,.inline,.segment,.rowlabel,.heading{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.brand{justify-content:space-between;letter-spacing:.15em;font-weight:700;font-size:12px;text-transform:uppercase;color:var(--accent)}
+.brand svg{vertical-align:middle;margin-right:6px}
+small,.sub,.caption,.meta{color:var(--sub);font-size:13px}
+.meta{font-size:15px;gap:8px 19px;font-variant-numeric:tabular-nums}
+.meta b{color:var(--ink)}
+button,select{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--rule);background:transparent;border-radius:8px;min-height:35px;padding:6px 11px;transition:background .12s}
+button:hover,select:hover{background:#f4ecdf}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e09943;outline-offset:1px}
+#library{margin:16px 0 12px;display:flex;gap:9px 18px;flex-wrap:wrap}
+.finger{text-align:center;font:bold 16px Georgia,serif}
+.finger svg{display:block;width:61px;height:71px;margin-top:1px}
+
+[hidden]{display:none!important}
+.heading{justify-content:space-between;margin:18px 0}
+#songs{display:flex;gap:6px;align-items:center;letter-spacing:normal;text-transform:none}
+#preview{background:var(--paper);border:1px solid #93826a;color:#51372a;font-weight:600;padding:10px 17px;border-radius:30px}
+#preview:hover{background:#f4ecdf}
+#transport{position:sticky;top:0;z-index:3;border-radius:15px;color:#fffaf0;background:#30261f;box-shadow:0 4px 16px #211b1815;margin:17px -4px 0;padding:15px 20px 12px}
+#transport button,#transport select{font-size:14px;border-color:#685746;min-height:34px}
+#transport button:hover,#transport select:hover{background:#51372a}
+#transport button[aria-pressed=true],#transport #play{color:#30261f;background:#dbceb9;border-color:#dbceb9;font-weight:650}
+#transport select option{background:#30261f;color:white}
+#transport #play{min-width:80px}
+.settings{display:grid;grid-template-columns:1.13fr 1fr;gap:6%;align-items:center}
+.controls{display:flex;justify-content:space-between;gap:7px}
+.controls button{flex:1;white-space:nowrap}
+.slider{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}
+.slider label{font-size:14px;color:#f4ecdf}
+#fval{font:600 18px Consolas,monospace;color:#ffcb8d}
+#fidelity,#seek{margin:0;min-width:0;width:100%;cursor:pointer;accent-color:#ffc789}
+.ends{font-size:12px;display:flex;justify-content:space-between;color:#cfbfa5}
+#description{margin:6px 0 11px;display:flex;gap:6px;justify-content:space-between;align-items:center;font-size:13px;color:#cfbfa5}
+#summary{color:#ffe1b6;font-variant-numeric:tabular-nums;white-space:nowrap}
+.segment{gap:9px;flex-wrap:nowrap;border-top:1px solid #774232;padding-top:12px}
+#clock,#total{font:13px Consolas,monospace}
+#seek{flex:1;accent-color:#dbceb9}
+#now{font-weight:600;font-size:15px;white-space:nowrap}
+#live{color:#ebdfcb;font:italic 17px/1.35 Georgia,serif;overflow-wrap:anywhere}
+#status{min-height:23px;margin-top:9px;gap:15px}
+#hint{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin:12px 0 0}
+#hint .inline{gap:6px}
+#hint select,#hint button{padding:3px 9px;min-height:31px}
+#library{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin;padding-bottom:4px}
+.finger.active{color:var(--accent);background:#f4ecdf;border-radius:7px}
+.hit.sounding{background:#6a3f2f;color:white;border-radius:4px}
+.hit.pick{font:bold 16px/1 Consolas,monospace;color:var(--accent)}
+.hit.pick.sounding{color:white}
+.traced{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+#legend strong{font-weight:600}
+#legend{display:flex;gap:5px 14px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding:5px 0 11px;font-size:13px}
+.added,.warn{color:var(--rust)}
+.system{border-bottom:1px solid var(--rule);padding:12px 0 13px;break-inside:avoid}
+.staff{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.bar{position:relative;padding:0 8px;background:none;min-width:0;text-align:left;border:0;border-left:1px solid var(--rule);border-radius:0}
+.bar:last-child{border-right:1px solid var(--rule)}
+.bar.selected{background:#f5e6d6;box-shadow:inset 0 -2px var(--accent)}
+.bar-header{display:flex;justify-content:space-between;align-items:baseline;font:12px/1.45 Consolas,monospace;color:var(--sub);padding:1px 3px}
+.beats{display:flex}
+.beat{flex:1;min-width:0}
+.chord{font:700 24px/1.27 Georgia,serif;display:block;padding-left:2px;white-space:nowrap;color:var(--accent)}
+.chord.long{font-size:18px;line-height:1.69}
+.cont{font-weight:400;font-size:16px;color:#93826a;line-height:1.905}
+.beat + .beat{border-left:1px dotted #dbceb9}
+.hit{display:flex;flex:1;align-items:center;justify-content:center;height:22px;min-width:0}
+.hit svg{height:21px;width:12px;max-width:96%;overflow:visible}
+.hitline{display:flex}
+.count{font-size:11px;line-height:1.35;color:#685746;text-align:center;display:block;flex:1}
+.beat.current{background:#dbceb9}
+.cues{display:flex;align-items:baseline;gap:1px 22px;flex-wrap:wrap;padding-left:7px}
+.cue{border:none;padding:0;margin-top:5px;font:italic 16px/1.42 Georgia,serif;text-align:left;min-height:0;overflow-wrap:anywhere}
+.cue small{font:11px/1.3 Consolas,monospace;color:var(--accent);margin-right:6px}
+.cue.active{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+footer{padding-top:17px;overflow-wrap:anywhere;font-size:12px;color:var(--sub)}
+.print-title,.print-foot{display:none}
+
+@media(max-width:950px){
+ main{margin:0;padding:20px}
+ .finger svg{width:57px;height:69px}#library{gap:8px 12px}
+ .bar{padding:0 4px}.chord{font-size:20px}.cont{font-size:14px;line-height:1.82}
+ #transport{padding:12px}.bar-header{font-size:11px}
+ #transport button,#transport select{font-size:13px;padding:5px 8px}
+ .settings{gap:3%}.controls,.segment{gap:5px}
+}
+@media(max-width:760px){
+ main{padding:16px 12px 24px}
+ .staff{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
+ .brand{display:block}.heading{margin:5px 0 12px;gap:8px}
+ .meta{font-size:13px;gap:4px 10px}
+ #preview{padding:5px 12px;font-size:13px}
+ .settings{display:block}
+ #transport{margin:12px -4px 0;padding:10px}
+ #transport button,#transport select{padding:4px 5px;min-height:33px}
+ .slider{margin-top:8px;gap:8px}.range{display:flex;align-items:center;gap:6px}
+ .ends{display:contents}.ends span{font-size:11px;white-space:nowrap}
+ .ends span:first-child{order:-1}
+ #fval{font-size:15px}.slider label{font-size:13px}
+ #description{font-size:11px;margin:7px 0}#summary{display:none}
+ .segment{display:grid;grid-template-columns:auto auto 1fr auto;gap:6px;padding-top:8px}
+ .options{grid-column:1/-1;display:flex;gap:5px}
+ .options>*{flex:auto}
+ #legend{font-size:12px}
+ .brand{font-size:11px;letter-spacing:.08em}#library{gap:8px 6px;margin:12px 0 5px}
+ .finger svg{width:51px;height:63px}.bar-header{font-size:11px}
+ .cue{font-size:15px}#now{font-size:13px}#live{font-size:13px}
+ #status{margin-top:6px;gap:6px}.hit.pick{font-size:14px}
+}
+@media(min-width:761px){.options{display:contents}}
+@media screen and (max-width:950px){.chord.long{font-size:15px;line-height:1.69}}
+@media screen and (max-width:390px){.chord.long{font-size:12px;line-height:1.8}}
+@media(max-width:390px){#transport button,#transport select{font-size:12px}.chord{font-size:17px}.cont{font-size:13px;line-height:1.66}#hint button,#hint select{padding:3px 6px}.bar-header{font-size:10px}}
+@page{size:A4;margin:12mm 13mm 11mm}
+@media print{
+  html,body,main{margin:0;padding:0;background:white;box-shadow:none;max-width:none}
+  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #preview,#songs,#transport,#hint,footer{display:none}
+  .brand{font-size:9pt}.meta{font-size:10pt}h1{font-size:26pt;margin:3mm 0}
+  .heading{margin:0}.hit.sounding,.finger.active{background:none;color:inherit}#library{overflow:visible;flex-wrap:wrap;gap:1mm 3mm;margin:2mm 0}.finger{font-size:10pt}.finger svg{width:12mm;height:15mm}
+  #legend{font-size:8pt;padding-bottom:2mm;gap:1mm 3mm}
+  .sheet+.sheet{break-before:page}
+  .sheet:not(:first-child) .print-title,.print-foot{display:flex;justify-content:space-between;align-items:center;gap:5mm}
+  .print-title{border-bottom:1.5px solid var(--ink);padding-bottom:2mm;font-size:10pt}
+  .print-foot{font-size:7pt;color:var(--sub);padding-top:2mm;overflow-wrap:anywhere;break-inside:avoid}
+  .print-foot span:last-child{white-space:nowrap}.staff{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:0}
+  .system{padding:2mm 0}.bar{padding:0 1.3mm;min-height:0}.bar-header{font-size:7.5pt}
+  .chord{font-size:14pt}.cont{font-size:10pt;line-height:1.78}.count{font-size:7pt}.hit,.hit svg{height:4mm}
+  .cue{font-size:10pt;line-height:1.3;margin-top:1.1mm}.cue small{font-size:7pt}
+  .bar.selected,.beat.current,.cue.active{background:none;box-shadow:none;text-decoration:none;color:inherit}
+  .chord.long{font-size:11pt;line-height:1.62}
+}
+
+.home{display:inline-block;color:var(--accent);margin-bottom:10px;text-decoration:none}
+#practice{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;border-bottom:1px solid var(--rule);padding:12px 0;color:#554534;font-size:14px}
+#practice b{font-size:16px;color:var(--accent)}
+#practice button,#practice select{font-size:13px;min-height:32px}
+#practice details{flex:1;min-width:138px}#practice summary{cursor:pointer}
+#reason{font-size:13px;color:#6a3f2f;padding-top:6px}#reason:empty{display:none}
+#compare{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:9px;color:#6a3f2f;font-size:13px}
+#compare button{font-size:13px;padding:3px 9px;min-height:30px}
+#compare button[aria-pressed=true]{background:#f1e2cd;border-color:#ad977b;color:#30261f}
+#transport #compare{color:#ebdfcb;gap:6px;border-top:1px solid #774232;padding-top:8px}
+#transport #compare button{font-size:13px;padding:2px 8px;min-height:29px}
+#transport #compare #diff{margin-right:auto}
+.chord.slash{font-size:16px;line-height:30.5px;letter-spacing:-.04em}
+@media screen and (max-width:950px){.chord.slash{font-size:13px;line-height:25.4px}}
+@media screen and (max-width:390px){.chord.slash{font-size:10px;line-height:21.6px}#practice{gap:6px 12px}}
+@media print{.home,#practice,#reason,#compare{display:none}.chord.slash{font-size:9pt;line-height:17.8pt}}
+#fit{color:#51372a;background:#f4ecdf;border-radius:9px;padding:10px 13px;font-size:13px;line-height:1.7;margin:8px 0}
+#fit button{font-size:13px;padding:2px 7px;min-height:28px;margin-left:8px}
+#fit[hidden]{display:none}
+.chord.wide{font-size:14px;line-height:30.5px;letter-spacing:-.035em}
+@media screen and (max-width:950px){.chord.wide{font-size:11px;line-height:25.4px}}
+@media screen and (max-width:390px){.chord.wide{font-size:9px;line-height:21.6px}}
+@media print{#fit button{display:none}.chord.wide{font-size:8pt;line-height:17.8pt}}
+#tabHint{font-size:13px;padding:10px 0;color:#6a3f2f;border-bottom:2px solid var(--ink)}
+.showTab #library,.showTab #legend{display:none}
+.showTab .staff{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 0}
+.showTab .bar{overflow:hidden}
+.tabStaff{display:flex;overflow-x:auto;min-height:102px;scrollbar-width:thin;background:repeating-linear-gradient(transparent 0 8px,#bba98c 8px 9px,transparent 9px 17px);color:#30261f}
+.tabColumn.hit,.stringNames{display:grid;flex:1 0 16px;min-width:16px;height:auto;text-align:center;align-content:start;grid-template-rows:repeat(6,17px);font:600 13px/17px Consolas,monospace;cursor:pointer}
+.tabColumn span{display:block;min-width:16px}
+.tabColumn span:not(:empty){background:var(--paper,#fffefa);border-radius:4px}
+.tabColumn.sounding span:not(:empty){background:#6a3f2f}
+.stringNames{flex:0 0 17px;font-size:11px;background:#ebdfcb;border-right:2px solid #685746}
+.tabColumn.onBeat{border-left:1px dotted #93826a}
+.tabColumn:hover{background:#ebdfcb;color:var(--ink)}
+.emptyTab{align-self:center;color:#7a6550}
+#sceneName{font-size:13px;font-weight:600}
+@media(max-width:760px){.showTab .staff{grid-template-columns:minmax(0,1fr)}}
+@media print{.showTab .sheet{break-after:auto;page-break-after:auto;break-inside:auto}.showTab .system{break-inside:avoid}.tabStaff{flex-wrap:wrap;overflow:visible}.tabColumn.hit{height:102px}.showTab .print-title,.showTab .print-foot{display:none}}
+
+/* Keep the score in view. The auxiliary panels stay available when printing. */
+#tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0}
+#tools button,#tools select{font-size:14px;padding:5px 10px;min-height:35px;border-color:transparent;color:#51372a}
+#tools button:hover,#tools button[aria-expanded=true],#tools #showNotes[aria-pressed=true]{background:var(--lite);color:var(--accent)}
+#tools #showNotes{border-color:#bba98c;color:var(--accent)}#tools #goal{margin-left:auto;border-color:var(--rule);max-width:100%}
+#tools button svg{vertical-align:-3px;margin-right:6px}
+#meta{gap:4px 16px}
+#meta b{color:#774232;font-size:14px;font-weight:400}
+#title{overflow-wrap:anywhere;font:700 clamp(25px,3.5vw,36px)/1.25 'Segoe UI','Microsoft YaHei',sans-serif}
+#songs{display:block;max-width:100%;width:auto;text-overflow:ellipsis;margin-left:auto;color:var(--ink);font-size:14px;min-height:34px}
+.brand{display:flex;align-items:center;text-transform:none;letter-spacing:0}
+.mark{display:inline-flex;align-items:center;gap:9px;font:bold 22px Georgia,serif;letter-spacing:-.7px;color:var(--ink)}
+.mark svg{margin:0}
+@media screen{
+ body{background:#ede5d4}
+ main{margin:0 auto;padding-top:24px;background:transparent;box-shadow:none}
+ header{display:flex;align-items:center;flex-wrap:wrap;gap:16px}
+ header .home{margin:0 0 0 auto;font-size:14px;order:1}header .brand{display:contents}
+ #language{order:2}body #language{border:0;background:transparent;padding:3px;font-size:14px}
+ header:not(:has(.home)) #language{margin-left:auto}
+ #songs:not([hidden]){margin-left:16px}
+ .heading{order:3;width:100%;padding:20px 0 0;margin:0 0 4px;border-top:1px solid var(--rule)}
+ .heading>div{min-width:0;flex:1}
+ #preview{background:transparent;border-color:#cfbfa5;border-radius:10px;font-size:14px}
+ #transport{background:#fff;color:var(--ink);padding:14px 19px;border-radius:15px;border:1px solid #dbceb9;box-shadow:0 4px 16px #30261f0a;margin:22px 0 0}
+ #transport button,#transport select{border-color:var(--rule)}
+ #transport button:hover,#transport select:hover{background:#f4ecdf}
+ #transport button[aria-pressed=true],#transport #play{color:white;background:#9c3626;border-color:#9c3626}
+ #transport #styles{gap:3px;padding:3px;background:#f4ecdf;border-radius:10px}
+ #transport #styles button{border:none}
+ #transport #styles button[aria-pressed=true]{color:#6a3f2f;background:white;box-shadow:0 1px 5px #30261f20}
+ #fidelity,#seek{accent-color:#9c3626}#fval{color:var(--accent);font-size:16px}
+ .slider label,#clock,#total{color:#51372a}
+ .ends{display:none}
+ .segment{border:0;padding-top:12px}
+ #transport select option{background:white;color:var(--ink)}
+ #transport #follow[aria-pressed=true],#transport #loop[aria-pressed=true]{color:var(--accent);background:#f6eadb;border-color:transparent}
+ #status{min-height:0;margin:0}#live{color:#6a3f2f}#now{font-size:13px}#now:empty{display:none}
+ #status:not(:has(#live:not(:empty))){display:none}#status:has(#live:not(:empty)){margin-top:8px}
+ #description,#summary,#transport #compare{color:var(--sub);font-size:13px}
+ #transport #compare{border-color:var(--rule)}#hint{margin-top:0}
+ .drawer:not(.open){display:none!important}
+ .drawer{padding:1px 12px 12px;border-radius:10px;background:white;margin:0 0 12px}
+ #practice{border:0;padding:9px 0}#reason{padding-bottom:7px}
+ #legend,#tabHint{border:0}#tradeoff{display:block;color:var(--sub);font-size:13px}
+ #systems{background:white;border-radius:15px;border:1px solid var(--rule);padding:2px 12px;overflow:hidden}
+ .sheet:last-child .system:last-of-type{border-bottom:0}
+ .bar-header{padding-bottom:7px;color:#7a6550}
+ .bar-header .warn{color:#a65e34}
+ .bar.selected{background:#f8e9d5;box-shadow:inset 0 -2px #93826a}
+ .beat.current{background:#f1cead}
+ .bar:hover{background:#f4ecdf}
+ .tabColumn span:not(:empty){background:white}
+ .tabColumn.sounding span:not(:empty){background:#6a3f2f}
+ .system{padding:17px 0}
+ .showTab #shapeButton{display:none}
+}
+@media screen and (max-width:760px){
+ main{padding:15px 14px 26px}
+ header{gap:10px}header .home{font-size:12px}
+ #songs:not([hidden]){order:3;width:100%;margin:0}
+ .mark{font-size:19px;gap:5px}.mark svg{width:23px}
+ #meta{gap:3px 12px}#meta b{font-size:12px}
+ .heading{order:4;padding-top:12px}#preview{font-size:12px;padding:4px 8px}
+ #tools{gap:4px;margin:10px 0}#tools button,#tools select{font-size:12px;padding:5px 6px}
+ #tools button svg{display:none}#transport{margin-top:12px;padding:10px}#systems{padding:0 6px}
+ .system{padding:14px 0}.drawer{padding:2px 8px 10px}
+ .settings .slider{margin-top:10px}.segment{padding-top:9px}
+ #transport .options{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px}
+ #transport .options>*{min-width:0;padding:4px;font-size:12px}
+ #tools #goal{margin-left:0}
+}
+@media screen and (min-width:761px) and (max-width:900px){
+ .controls button{font-size:12px!important;padding:4px!important}
+ .settings{grid-template-columns:1.5fr 1fr}
+}
+@media screen and (max-width:530px){
+ .heading{position:relative}.heading>div{flex-basis:100%}
+ #tools{justify-content:space-between}#tools #goal{font-size:12px}
+ #transport #styles button{font-size:12px;padding:5px 4px}
+}
+@media screen and (max-width:380px){
+ #transport #styles button,#transport .options>*{font-size:11px;padding:4px 2px}
+ header{gap:7px}header .home{font-size:11px}body #language{font-size:12px}
+}
+@media screen and (max-height:540px){#transport{position:static}}
+@media print{#tools,#practicePanel,#description,#tradeoff{display:none}#systems{padding:0}}
+
+#studyNote{font-size:13px;color:var(--sub);margin:10px 0 0}#studyNote a{color:var(--accent)}
+@media print{#studyNote{display:none}}
+</style></head><body>
+<main>
+<header>
+ <div class="brand"><span class="mark"><svg aria-hidden="true" width="36" height="38" viewBox="0 0 40 42" xmlns="http://www.w3.org/2000/svg"><path d="M20 1C6 1-1 6 1 16c2 9 13 25 19 25s17-16 19-25C41 6 34 1 20 1Z" fill="#211d19"/><path d="M8 17a12 12 0 0 1 24 0Z" fill="#e75c36"/><path d="M7 18h26M8 21h24M10 24h20M12 27h16M15 30h10M18 33h4" fill="none" stroke="#efd5a3" stroke-width="1.45" stroke-linecap="round"/></svg>DuskTab</span><select id="songs" aria-label="切换歌曲"></select><button id="language">English</button></div>
+ <div class="heading">
+  <div><h1 id="title"></h1><div class="meta inline" id="meta"></div></div>
+  <button id="preview" title="从第一句附近循环四小节，随时切换弹法">▶　试听 4 小节</button>
+ </div>
+</header>
+<p id="studyNote" hidden></p>
+<div id="transport">
+ <div class="settings">
+  <div class="controls" id="styles" role="group" aria-label="演奏方式">
+   <button data-style="recorded">原曲律动</button><button data-style="strum">扫弦</button>
+   <button data-style="pick">分解和弦</button><button data-style="mixed">混合</button>
+  </div>
+  <div class="slider">
+   <label for="fidelity">还原度</label>
+   <div class="range"><input id="fidelity" type="range" min="0" max="100" value="60" aria-describedby="tradeoff">
+    <div class="ends"><span>好弹</span><span>贴近原曲</span></div>
+   </div>
+   <output id="fval" for="fidelity">60</output>
+  </div>
+ </div>
+ <div class="segment">
+  <button id="play">▶ 播放</button><span id="clock">0:00</span>
+  <input aria-label="播放位置" id="seek" type="range" min="0" step=".01" value="0"><span id="total"></span>
+  <div class="options">
+   <select id="mode" aria-label="音源"><option value="guitar">只听编配</option><option value="both">原曲 + 编配</option><option value="mix">只听原曲</option></select>
+   <select id="rate" aria-label="速度"><option value=".6">0.6×</option><option value=".8">0.8×</option><option value="1" selected>原速</option></select>
+   <button id="loop" aria-pressed="false">循环关</button>
+   <button id="follow" aria-pressed="true">跟随</button>
+  </div>
+ </div>
+ <div class="inline" id="status"><span id="now"></span><span id="live"></span></div>
+</div>
+<div id="tools">
+ <button id="showNotes">逐音六线谱</button>
+ <button id="shapeButton" aria-controls="shapePanel" aria-expanded="false">指法图</button>
+ <button id="practiceButton" aria-controls="practicePanel" aria-expanded="false"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h6m4 0h6M4 17h2m4 0h10M10 4v6M8 14v6"/></svg>练习设置</button>
+ <button id="guideButton" aria-controls="guidePanel" aria-expanded="false">谱面说明</button>
+ <select id="goal" aria-label="编配难度"><option value="free">按还原度编配</option><option value="easy">优先好弹</option><option value="personal">按我的水平</option></select>
+</div>
+<div id="fit" hidden></div>
+<div class="drawer" id="practicePanel">
+ __PROFILE__
+ <div id="practice"><span id="sceneName"></span>
+ <b id="difficulty"></b><span id="hands"></span><button id="hardest"></button>
+ <details><summary>分数怎么算？</summary></details>
+</div>
+<div id="reason"></div>
+<div id="compare" hidden><span id="diff"></span><button id="old">听 A · v0.7</button><button id="new">听 B · v0.8</button><button id="exitAB" hidden>结束对照</button></div>
+<div id="hint"><div class="inline"><label>变调夹 <select id="capo" aria-label="变调夹"></select></label><button id="save">导出编配</button><button id="print">打印 / PDF</button></div>
+</div>
+</div>
+<div class="drawer" id="shapePanel"><div id="library"></div></div>
+<div class="drawer" id="guidePanel">
+ <div id="description"><span id="help"></span><span id="summary"></span></div>
+ <span id="tradeoff">还原度调节节奏、指法与延音。和弦斜线后为低音，* 只拨根音。点小节或歌词可定位。</span>
+ <div id="legend"><strong id="selection"></strong><span>↓ 下扫　↑ 上扫　× 闷音　· 不拨</span><span>数字为弦号，6 弦最粗</span><span id="traceCount" hidden></span><span class="added">橙色箭头为编配</span><span>△ 和弦待核　N 休止</span></div>
+<div id="tabHint" hidden></div>
+</div>
+<div id="systems"></div>
+<footer></footer>
+<audio id="audio" preload="auto"></audio>
+</main>
+<script id="data" type="application/json">__SCORE__</script>
+<script>
+__ARRANGER__
+__GUITAR__
+__PLAYER__
+__LOCALE__
+</script></body></html>

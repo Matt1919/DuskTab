@@ -20,10 +20,10 @@ function draw(){
  $('kept-count').textContent=notes.filter(n=>n.keep).length;
  const c=$('roll'),ctx=c.getContext('2d'),W=c.width,H=c.height,left=48,right=18,top=12,bottom=27;
  ctx.clearRect(0,0,W,H);const pitches=notes.map(n=>Number(n.pitch)).filter(Number.isFinite),lo=Math.max(0,Math.min(40,...pitches)-2),hi=Math.min(127,Math.max(76,...pitches)+2),x=t=>left+t/data.duration*(W-left-right),y=p=>top+(hi-p)/(hi-lo)*(H-top-bottom);
- ctx.font='12px Segoe UI';ctx.textAlign='right';ctx.fillStyle='#8b9b80';ctx.lineWidth=1;
- for(let p=Math.ceil(lo/12)*12;p<=hi;p+=12){ctx.fillText('C'+(p/12-1),left-10,y(p)+4);ctx.strokeStyle='#e3eadb';ctx.beginPath();ctx.moveTo(left,y(p));ctx.lineTo(W-right,y(p));ctx.stroke();}
- ctx.textAlign='center';for(let t=0;t<=data.duration;t+=1){ctx.strokeStyle='#e9eee2';ctx.beginPath();ctx.moveTo(x(t),top);ctx.lineTo(x(t),H-bottom);ctx.stroke();ctx.fillStyle='#88987c';ctx.fillText(t+'s',x(t),H-7);}
- for(const n of notes){if(![n.start,n.end,n.pitch].every(v=>Number.isFinite(Number(v))))continue;ctx.fillStyle=n.keep?'#74965a':'#cbd2c5';ctx.fillRect(x(n.start),y(n.pitch)-3,Math.max(3,x(n.end)-x(n.start)),6);}
+ ctx.font='12px Segoe UI';ctx.textAlign='right';ctx.fillStyle='#93826a';ctx.lineWidth=1;
+ for(let p=Math.ceil(lo/12)*12;p<=hi;p+=12){ctx.fillText('C'+(p/12-1),left-10,y(p)+4);ctx.strokeStyle='#ebdfcb';ctx.beginPath();ctx.moveTo(left,y(p));ctx.lineTo(W-right,y(p));ctx.stroke();}
+ ctx.textAlign='center';for(let t=0;t<=data.duration;t+=1){ctx.strokeStyle='#ebdfcb';ctx.beginPath();ctx.moveTo(x(t),top);ctx.lineTo(x(t),H-bottom);ctx.stroke();ctx.fillStyle='#93826a';ctx.fillText(t+'s',x(t),H-7);}
+ for(const n of notes){if(![n.start,n.end,n.pitch].every(v=>Number.isFinite(Number(v))))continue;ctx.fillStyle=n.keep?'#93826a':'#cfbfa5';ctx.fillRect(x(n.start),y(n.pitch)-3,Math.max(3,x(n.end)-x(n.start)),6);}
  const t=$('guitar').currentTime;if(t>0){ctx.strokeStyle='#bf8a4e';ctx.beginPath();ctx.moveTo(x(t),top);ctx.lineTo(x(t),H-bottom);ctx.stroke();}
 }
 function render(){

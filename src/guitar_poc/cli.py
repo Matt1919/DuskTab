@@ -1,4 +1,4 @@
-"""Local WAV -> editable note/MIDI prototype. Does not claim TAB arrangement."""
+"""Local guitar transcription and sing-along chord charts."""
 from pathlib import Path
 import argparse,json,math,sys,shutil,html,hashlib
 import numpy as np,soundfile as sf
@@ -61,5 +61,7 @@ def main():
  for command in ['analyze']:
   q=sub.add_parser(command);q.add_argument('input' if command=='analyze' else 'case');q.add_argument('--out',required=True);q.add_argument('--mode',choices=['review','filter'],default='filter')
  q=sub.add_parser('apply');q.add_argument('corrections');q.add_argument('--out',required=True)
- args=p.parse_args();{'analyze':analyze,'apply':apply}[args.command](args)
+ from .chart import register, generate
+ register(sub)
+ args=p.parse_args();{'analyze':analyze,'apply':apply,'chart':generate}[args.command](args)
 if __name__=='__main__':main()

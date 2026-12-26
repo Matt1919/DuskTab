@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 420" fill="none" role="img" aria-label="Sunburst acoustic guitar with a red label">
+<defs>
+ <radialGradient id="burst" cx=".49" cy=".45" r=".56">
+  <stop stop-color="#eca452"/><stop offset=".38" stop-color="#cf532a"/><stop offset=".65" stop-color="#932c1f"/><stop offset=".87" stop-color="#361615"/><stop offset=".985" stop-color="#100f0e"/>
+ </radialGradient>
+ <linearGradient id="neck" x2="0" y2="1"><stop stop-color="#170f0b"/><stop offset=".5" stop-color="#43271b"/><stop offset="1" stop-color="#1a0f0d"/></linearGradient>
+ <linearGradient id="brass" x2="0" y2="1"><stop stop-color="#ad7a45"/><stop offset=".48" stop-color="#fff2cc"/><stop offset="1" stop-color="#ab663d"/></linearGradient>
+ <linearGradient id="rim" x1="0" y1="0" x2="1" y2=".65"><stop stop-color="#51362a"/><stop offset=".4" stop-color="#f6d3a3"/><stop offset=".9" stop-color="#a27351"/><stop offset="1" stop-color="#563729"/></linearGradient>
+ <path id="body" d="M-319 0c0-140 68-226 195-226 104 0 127 71 196 46 105-38 195-3 195 180S177 218 72 180C3 155-20 226-124 226-251 226-319 140-319 0Z"/>
+ <clipPath id="outline"><use href="#body"/></clipPath>
+ <clipPath id="hole"><circle r="74"/></clipPath>
+ <filter id="grain"><feTurbulence baseFrequency=".008 .39" type="fractalNoise" numOctaves="3" seed="35" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+</defs>
+<g transform="translate(359 202) rotate(-37) scale(.97)">
+ <use href="#body" transform="translate(-16 8)" fill="#0b0908" stroke="#42281b" stroke-width="2"/>
+ <use href="#body" stroke="url(#rim)" stroke-width="9" fill="url(#burst)"/>
+ <use href="#body" stroke="#271915" stroke-width="3"/>
+ <use href="#body" transform="scale(.983)" stroke="url(#rim)" stroke-width="1"/>
+ <g clip-path="url(#outline)"><path filter="url(#grain)" opacity=".27" d="M-320-227h600v454h-600Z" fill="#cd8c43"/>
+ <path d="M-350 0h625" stroke="#48271f" opacity=".6"/>
+ <path d="M-244-160C-132-272-65-189 22-164" stroke="#fec281" stroke-width="3" opacity=".22"/></g>
+ <path d="M-98 99C-51 172 82 169 140 73Q143 63 130 65L69 73C32 108-16 114-82 82Q-102 75-98 99Z" fill="#241615" stroke="#61251b" stroke-width="2"/>
+ <circle r="92" stroke="#29120e" stroke-width="3"/><circle r="86.5" stroke="#edb574" stroke-width="6"/><circle r="86" stroke="#321810" stroke-width="4" stroke-dasharray="2 2"/><circle r="80" stroke="#301710" stroke-width="4"/><circle r="76" stroke="#ffc878" stroke-width="2"/>
+ <circle r="74" fill="#110e0d"/>
+ <g clip-path="url(#hole)"><path d="M-104-63h195V73h-195Z" fill="#2b1912"/>
+ <path d="M-104-62h195V73h-195Z" filter="url(#grain)" opacity=".13"/>
+ <g transform="rotate(90)"><rect x="-58" y="-39" width="116" height="78" rx="2" fill="#bb3323"/>
+ <rect x="-54" y="-35" width="108" height="70" rx="1" stroke="#f7bf88"/>
+ <text x="0" y="5" fill="#ffe4b6" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="bold" font-size="25">DuskTab</text>
+ <path d="M-37 13h74M-28 17h56" stroke="#ed9665"/></g></g>
+ <path d="M86-38h470v76H86Z" fill="#15100d" stroke="#caab7b" stroke-width="4"/>
+ <path d="M87-36h469v72H87Z" fill="url(#neck)"/>
+ <path d="M108-36v72" stroke="url(#brass)" stroke-width="2.6"/>
+ <path d="M132-36v72" stroke="url(#brass)" stroke-width="2.6"/>
+ <path d="M159-36v72" stroke="url(#brass)" stroke-width="2.6"/>
+ <path d="M188-36v72" stroke="url(#brass)" stroke-width="2.6"/>
+ <path d="M219-36v72" stroke="url(#brass)" stroke-width="2.6"/>
+ <path d="M252-36v72" stroke="url(#brass)" stroke-width="2.6"/>
+ <path d="M288-36v72" stroke="url(#brass)" stroke-width="2.6"/>
+ <path d="M326-36v72" stroke="url(#brass)" stroke-width="2.6"/>
+ <path d="M367-36v72" stroke="url(#brass)" stroke-width="2.6"/>
+ <path d="M411-36v72" stroke="url(#brass)" stroke-width="2.6"/>
+ <path d="M459-36v72" stroke="url(#brass)" stroke-width="2.6"/>
+ <path d="M510-36v72" stroke="url(#brass)" stroke-width="2.6"/>
+ <g fill="#eee0bf"><circle cx="146" r="4"/><circle cx="204" r="4"/><circle cx="270" cy="-13" r="4"/><circle cx="270" cy="13" r="4"/><circle cx="389" r="4"/></g>
+ <path d="M-190-95Q-191-105-165-104L-157-60Q-153-44-142-40V40Q-153 44-157 60L-165 104Q-191 105-190 95L-198 17V-17Z" fill="#1c110f" stroke="#47241b" stroke-width="3"/>
+ <path d="M-160-44l6 88" stroke="#ecd2a2" stroke-width="6" stroke-linecap="round"/>
+ <circle cx="-181" cy="-37.5" r="4.4" fill="#e2ba81"/><circle cx="-181" cy="-37.5" r="2" fill="#3a251c"/><path d="M-179 -35.5 540 -21.625" stroke="#040303" opacity=".6" stroke-width="1.7"/><path d="M-179 -37.5 540 -23.625" stroke="#e8bf89" stroke-width="1.90"/>
+ <circle cx="-181" cy="-22.5" r="4.4" fill="#e2ba81"/><circle cx="-181" cy="-22.5" r="2" fill="#3a251c"/><path d="M-179 -20.5 540 -12.175" stroke="#040303" opacity=".6" stroke-width="1.7"/><path d="M-179 -22.5 540 -14.175" stroke="#e8bf89" stroke-width="1.71"/>
+ <circle cx="-181" cy="-7.5" r="4.4" fill="#e2ba81"/><circle cx="-181" cy="-7.5" r="2" fill="#3a251c"/><path d="M-179 -5.5 540 -2.7249999999999996" stroke="#040303" opacity=".6" stroke-width="1.7"/><path d="M-179 -7.5 540 -4.725" stroke="#e8bf89" stroke-width="1.52"/>
+ <circle cx="-181" cy="7.5" r="4.4" fill="#e2ba81"/><circle cx="-181" cy="7.5" r="2" fill="#3a251c"/><path d="M-179 9.5 540 6.725" stroke="#040303" opacity=".6" stroke-width="1.7"/><path d="M-179 7.5 540 4.725" stroke="#f5ead2" stroke-width="1.33"/>
+ <circle cx="-181" cy="22.5" r="4.4" fill="#e2ba81"/><circle cx="-181" cy="22.5" r="2" fill="#3a251c"/><path d="M-179 24.5 540 16.175" stroke="#040303" opacity=".6" stroke-width="1.7"/><path d="M-179 22.5 540 14.175" stroke="#f5ead2" stroke-width="1.14"/>
+ <circle cx="-181" cy="37.5" r="4.4" fill="#e2ba81"/><circle cx="-181" cy="37.5" r="2" fill="#3a251c"/><path d="M-179 39.5 540 25.625" stroke="#040303" opacity=".6" stroke-width="1.7"/><path d="M-179 37.5 540 23.625" stroke="#f5ead2" stroke-width="0.95"/>
+</g></svg>

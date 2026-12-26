@@ -1,4 +1,6 @@
-# Sample attribution and provenance
+# Stem editor sample attribution
+
+For the three DuskTab practice studies, see [song sources and production notes](docs/STUDIES.md). The credits below apply to the [stem and MIDI editor](demo/index.html).
 
 The three demo examples are **controlled research mixtures**, not recordings of a single ensemble or commercial-song excerpts. Source recordings and the bundled derived WAV / MIDI / JSON examples are provided under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/). No source creator endorses this project.
 

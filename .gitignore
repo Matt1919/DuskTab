@@ -11,6 +11,10 @@ models/
 *.ckpt
 *.pt
 *.safetensors
+*.onnx
+!src/guitar_poc/guitar08.onnx
 output/
+/Guitar Lab.exe
+/DuskTab.exe
 .env
 .DS_Store

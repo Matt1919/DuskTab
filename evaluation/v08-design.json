@@ -1,0 +1,23 @@
+{
+  "seed": 807,
+  "rate": 16000,
+  "hop": 320,
+  "epochs": 18,
+  "train_players": [
+    "00",
+    "01",
+    "02",
+    "03"
+  ],
+  "validation_player": "04",
+  "test_player": "05",
+  "held_out_families": [
+    "Rock2",
+    "Funk2",
+    "Funk3"
+  ],
+  "prior_exclusion": "Exact v06 dev/test + v07 new and calibration recordings excluded from all three splits.",
+  "hypothesis": "Joint attack, sustain and string supervision can suppress re-triggers while retaining real repeats. Basic Pitch proposals are optional supportive evidence, not the search space.",
+  "selection": "Maximize validation micro onset F1 within 50 ms, then compare decoded thresholds on validation only. No test-time tuning.",
+  "evaluation": "Freeze v0.7. Score exact pitch at 50 ms, repeats under 550 ms, attack groups and downbeats at 70 ms with v0.7 scorer. Report both losses and gains. Aggregate each domain separately. Alternate Moon standard tuning excluded from pooled counts. GAPS new performances are external tests."
+}

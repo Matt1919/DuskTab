@@ -1,0 +1,21 @@
+{
+  "dev": [
+    "00_SS3-98-C_comp",
+    "01_Rock1-130-A_comp",
+    "02_BN3-119-G_solo",
+    "02_Funk1-97-C_comp",
+    "00_Jazz2-110-Bb_comp",
+    "01_SS1-68-E_solo"
+  ],
+  "test": [
+    "03_SS2-88-F_comp",
+    "04_Rock3-148-C_comp",
+    "05_SS3-84-Bb_comp",
+    "03_Funk2-108-Eb_comp",
+    "04_BN1-129-Eb_comp",
+    "05_Jazz3-150-C_comp",
+    "05_Rock1-90-C#_solo",
+    "04_SS2-107-Ab_solo",
+    "03_BN3-154-E_solo"
+  ]
+}

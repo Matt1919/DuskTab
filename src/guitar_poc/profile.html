@@ -1,0 +1,141 @@
+<style>
+#level{background:#fffaf0;border:1px solid #dbceb9;border-radius:12px;margin:12px 0 14px;color:#30261f;font-size:14px}
+#level summary{cursor:pointer;display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:11px 15px;list-style:none}
+#level summary::-webkit-details-marker{display:none}
+#level summary strong{font-size:15px}
+#level summary em{font-size:13px;font-style:normal;margin-left:auto;color:#51372a}
+#level summary em::before{content:'设置　＋'}
+#level[open] summary em::before{content:'收起　−'}
+#levelSummary,#levelNote{color:#774232;font-size:13px}
+#level[open] summary{border-bottom:1px solid #dbceb9}
+#levelBody{padding:14px 15px}
+.levelRow{display:flex;align-items:center;gap:9px 16px;flex-wrap:wrap}
+#level button,#level select{font-size:13px;font-weight:500;padding:5px 10px;border:1px solid #cfbfa5;border-radius:8px;min-height:31px;background:white;color:#51372a;cursor:pointer}
+#level button:hover{background:#f4ecdf;text-decoration:none}
+#level button:focus-visible{outline:3px solid #d49742}
+#level .levelTools button{background:none;border:none;padding:0}
+#chords,#moreShapes{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin:9px 0 12px}
+#level #other summary{border:0;padding:0 0 8px;color:#6a3f2f;font-size:13px}
+#level #other summary:before{content:'＋　转位与扩展和弦'}
+#level #other[open] summary:before{content:'−　转位与扩展和弦'}
+#chords button,#moreShapes button{font:600 16px Georgia,serif;padding:4px 0;min-width:0}
+#moreShapes button{font-size:14px}
+@media(max-width:880px){#moreShapes{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:410px){#moreShapes{grid-template-columns:repeat(4,1fr)}}
+#level button[aria-pressed=true]{background:#f7dfc0;color:#30261f;border-color:#93826a;box-shadow:inset 0 -2px #93826a}
+#level button.primaryLevel{background:#51372a;color:white}
+#level .levelOptions{border-bottom:1px solid #dbceb9;padding-bottom:12px;margin-bottom:12px}
+#level label{display:flex;align-items:center;gap:6px}
+#level input{accent-color:#6a3f2f}
+#level #levelNote{flex:1;min-width:150px}
+#levelNote[data-error=true]{color:#a54225}
+@media(max-width:720px){#chords{grid-template-columns:repeat(6,1fr)}#level summary{gap:5px 8px}#levelSummary{order:3;width:100%}.levelRow{gap:8px 10px}#levelBody{padding:10px}}
+@media print{#level{display:none!important}}
+#language{font:600 13px/1.3 "Segoe UI",sans-serif;color:#51372a;background:transparent;letter-spacing:0;padding:5px 8px;border:1px solid #cfbfa5;border-radius:7px;cursor:pointer;min-height:30px}
+html[lang=en] #level summary em::before{content:'Edit +'}
+html[lang=en] #level[open] summary em::before{content:'Close −'}
+html[lang=en] #level #other summary:before{content:'＋ Inversions and extensions'}
+html[lang=en] #level #other[open] summary:before{content:'− Inversions and extensions'}
+html[lang=en] .bar-header{flex-wrap:wrap;white-space:normal;line-height:1.25}
+html[lang=en] #styles button{white-space:normal;line-height:1.2}
+@media(max-width:580px){header,.brand,header nav{flex-wrap:wrap;gap:7px}}
+@media print{#language{display:none}}
+</style>
+<details id="level">
+ <summary><strong>我的演奏水平</strong><span id="levelSummary">选择会弹的和弦、横按能力和换把速度</span><em></em></summary>
+ <div id="levelBody">
+  <div class="levelRow levelTools"><b>会弹的和弦指法</b><button id="common">常用 8 个</button><button id="allChords">全选</button><button id="noneChords">清空</button></div>
+  <div id="chords" role="group" aria-label="我会弹的和弦指法"></div>
+  <details id="other"><summary aria-label="转位与扩展和弦"></summary><div id="moreShapes"></div></details>
+  <div class="levelRow levelOptions">
+   <label><input id="canBarre" type="checkbox">能大横按</label>
+   <label>换把速度 <select id="shift">
+    <option value="0.8">慢 · 0.8 秒</option><option value="0.6">较慢 · 0.6 秒</option>
+    <option value="0.4" selected>适中 · 0.4 秒</option><option value="0.25">快 · 0.25 秒</option>
+    <option value="0.15">很快 · 0.15 秒</option>
+   </select></label><span>按移动两品估算</span>
+   <label>陌生和弦 <select id="missing"><option value="root">只拨根音</option><option value="rest">留空跟唱</option></select></label>
+  </div>
+  <div class="levelRow">
+   <button class="primaryLevel" id="useLevel">保存并按我的水平编配</button>
+   <button id="noLevel">停用适配</button>
+   <span id="levelNote" role="status">按夹位后的和弦指法匹配。关闭大横按仍可使用小横按。</span>
+  </div>
+ </div>
+</details>
+<script>
+const GuitarProfile = (() => {
+  const get = id=>document.getElementById(id);
+  const names=('C Db D Eb E F F# G Ab A Bb B Cm C#m Dm Ebm Em Fm F#m Gm G#m Am Bbm Bm '+
+    'C/E D/F# Dm/F E/G# Em/G F/A G/B A/C# Am/C Bm/D '+
+    'C7 D7 E7 G7 A7 B7 Am7 Bm7 Dm7 Em7 Cmaj7 Dmaj7 Emaj7 Gmaj7 Amaj7 '+
+    'Csus2 Dsus2 Gsus2 Asus2 Csus4 Dsus4 Esus4 Gsus4 Asus4 Cadd9 Gadd9 Dadd9 Aadd9').split(' ');
+  const preset='C D E G A Dm Em Am'.split(' ');
+  for (const root of names.slice(0,24)) {
+    for(const suffix of (root.endsWith('m')?['7','6','9']:['7','maj7','6','9','add9'])) {
+      if(!names.includes(root+suffix)) names.push(root+suffix);
+    }
+  }
+  const key='guitarLab.level.v1';
+  const host=document.querySelector('meta[name="studio-key"]');
+  let current=null;
+  function note(msg,error=false) {
+    get('levelNote').textContent=msg;
+    get('levelNote').dataset.error=String(error);
+  }
+  function summary() {
+    get('levelSummary').textContent=current?.enabled ?
+      current.known.length+' 个指法 · '+(current.barre?'可大横按':'避免大横按')+' · 两品 '+current.seconds+' 秒' :
+      '未启用 · 选择会弹的和弦、横按能力和换把速度';
+  }
+  function choose(values) {
+    for (const btn of get('level').querySelectorAll('[data-chord]')) btn.setAttribute('aria-pressed',values.includes(btn.textContent));
+  }
+  function read(enabled=true) {
+    return {enabled,known:[...get('level').querySelectorAll('[data-chord][aria-pressed=true]')].map(btn=>btn.textContent),
+            barre:get('canBarre').checked,seconds:Number(get('shift').value),missing:get('missing').value};
+  }
+  function fill(p) {
+    choose(Array.isArray(p?.known)?p.known:preset);
+    get('canBarre').checked=p?.barre===true;
+    get('shift').value=[.8,.6,.4,.25,.15].includes(p?.seconds)?String(p.seconds):'0.4';
+    get('missing').value=p?.missing==='rest'?'rest':'root';
+    current=read(p?.enabled===true);
+    summary();
+  }
+  function dirty(){note('有未应用的设置，保存后重新编配。');}
+  for(const name of names) {
+    const btn=document.createElement('button');
+    btn.textContent=name;
+    btn.onclick=()=>{btn.setAttribute('aria-pressed',btn.getAttribute('aria-pressed')!=='true');dirty();};
+    btn.dataset.chord=name;
+    get(names.indexOf(name)<24?'chords':'moreShapes').append(btn);
+  }
+  for (const [id,values] of [['common',preset],['allChords',names],['noneChords',[]]])
+    get(id).onclick=()=>{choose(values);dirty();};
+  for(const id of ['canBarre','shift','missing'])get(id).onchange=dirty;
+  async function apply(enabled){
+    if(enabled && !read().known.length) {note('请至少选一个会弹的和弦。',true);return;}
+    current=enabled?read():{...current,enabled:false};
+    fill(current);
+    document.dispatchEvent(new CustomEvent('levelchange',{detail:current}));
+    try{
+      if(host){
+        const r=await fetch('/level',{method:'POST',headers:{'X-Studio':host.content},body:JSON.stringify(current)});
+        if(!r.ok)throw Error();
+      }else{
+        localStorage.setItem(key,JSON.stringify(current));
+      }
+      note((enabled?'已启用':'已停用')+(host?' · 保存在本机，工作台和新曲谱共用。':' · 保存在当前浏览器。'));
+    }catch(e){note('已应用到当前页面，未能持久保存。',true);}
+  }
+  get('useLevel').onclick=()=>apply(true);
+  get('noLevel').onclick=()=>apply(false);
+  let saved=null;
+  try{
+    saved=host?JSON.parse(document.getElementById('studio-level').textContent):JSON.parse(localStorage.getItem(key));
+  }catch(e){}
+  fill(saved);
+  return {get value(){return current;},open(){get('level').open=true;get('level').scrollIntoView({block:'center'});}};
+})();
+</script>

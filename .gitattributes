@@ -1,0 +1,7 @@
+# The legacy gate validates the exact bytes of its policy file.
+src/guitar_poc/policy.json -text
+*.onnx binary
+*.png binary
+*.wav binary
+*.mid binary
+*.gz binary

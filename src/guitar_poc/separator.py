@@ -16,15 +16,17 @@ def ola(x,fun,sr,seconds,hop_seconds):
         norm[start:start+size]+=win
     return (out/norm.clamp_min(1e-8))[...,size:size+n]
 
-def load(name):
+def load(name, device='cuda', sources=None):
     if name=='demucs':
         from demucs.pretrained import get_model
         from demucs.apply import apply_model
-        net=get_model('htdemucs_6s').eval().cuda()
+        net=get_model('htdemucs_6s').eval().to(device)
         def run(x,q):
             # Official CLI normalization and inverse normalization.
             ref=x.mean(0); mu=ref.mean(); sd=ref.std().clamp_min(1e-8)
-            y=apply_model(net,((x-mu)/sd)[None],shifts=0,split=True,overlap=.25,progress=False,device='cuda')[0]
+            y=apply_model(net,((x-mu)/sd)[None],shifts=0,split=True,overlap=.25,progress=False,device=device)[0]
+            if sources is not None:
+                return {s: y[net.sources.index(s)] * sd + mu for s in sources}
             return (y*sd+mu)[net.sources.index('guitar')]
         return run,44100,2
     raise ValueError(name)

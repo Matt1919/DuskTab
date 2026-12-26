@@ -1,0 +1,64 @@
+body{background:#eee6d5;color:#29231d}
+main{max-width:1040px;padding:24px 44px 46px}
+.brand{font:bold 28px/1 Georgia,serif;letter-spacing:-1px}
+.brand svg{flex:none}
+.brand i{font:500 14px/1.3 "Microsoft YaHei",sans-serif;color:#77634d;letter-spacing:.12em;padding-left:12px;margin-left:4px;border-left:1px solid #b6a388}
+#drop{background:#151311;color:#fff2da;border:0;border-radius:16px;padding:42px 44px 44px;margin:28px 0 34px}
+#drop p,#drop small{color:#dbcbb2}
+#drop h1{margin:14px 0 10px;font-size:clamp(30px,3.5vw,42px);letter-spacing:-.045em;line-height:1.18}
+#drop .illustration{position:absolute;top:0;bottom:0;left:auto;right:0;width:51%;height:100%;object-fit:cover;object-position:0 50%;transform:none;opacity:1;z-index:-1;pointer-events:none}
+#drop:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#151311 35%,transparent 60%);z-index:-1;pointer-events:none}
+.plate{display:inline-flex;align-items:center;gap:10px;font:600 11px/1.3 "Segoe UI",sans-serif;letter-spacing:.18em;color:#dac6a5}
+.plate b{letter-spacing:.1em;padding:4px 7px;border-radius:3px;background:#b22f21;color:#fff0d8}
+#drop .primary{background:#f1d9ad;color:#211c16;border:1px solid #f1d9ad;border-radius:8px}
+#drop .primary:hover{background:#fff1d7}
+#drop #record{color:#fff2d7;border-color:#896f54;background:#211c18}
+#drop #record:hover{background:#40352a}
+#drop #mic.active #record{background:#a22c22;color:#fff8e6}
+#drop #scene{background:#29231f;color:#f2e3ce;border:1px solid #73624e}
+#drop #lyric,#drop #clear,#sceneTip,#micnote{color:#e3c191}
+#drop #lyricName{max-width:145px}
+#drop .controls{margin-top:22px}
+#sceneTip{max-width:48%}
+#drop .actions{max-width:53%}
+.demo,.song{color:#28201b;border-color:#d2c2a8;padding:13px 0;gap:16px;display:flex;align-items:center}
+.demo em{font-size:13px;color:#725d42;font-style:normal;margin-left:auto}
+.demo>svg{margin:0 4px 0 6px;color:#8d3929}
+.demo span{border-radius:6px;overflow:hidden}
+.demo span svg{display:block;width:52px;height:52px}
+.demo strong{font-size:17px;letter-spacing:-.015em}
+.demo small{color:#79674e}
+.demo:hover strong{color:#9c3626}
+#extras{margin:18px 0 12px;color:#725d42;font-size:14px}
+#extras a{display:inline-block;margin:7px 16px 0 0}
+@media(max-width:850px){
+ main{padding:22px 25px 40px}
+ #drop{padding:30px}
+ #drop .illustration{width:51%;object-position:15% 50%}
+ #drop:after{background:linear-gradient(90deg,#151311 37%,transparent 76%)}
+ #drop .actions{max-width:60%}
+ #drop .primary{padding:11px 16px}
+}
+@media(max-width:650px){
+ main{padding:15px 16px 28px}
+ .brand{font-size:23px}.brand i{font-size:12px;padding-left:7px}.brand svg{width:27px;height:30px}
+ #drop{padding:24px 20px;margin:20px 0 25px}
+ #drop .illustration{width:62%;height:220px;right:-14%;top:-30px;object-position:42% 50%}
+ #drop:after{background:linear-gradient(0deg,#151311 37%,transparent 73%),linear-gradient(90deg,#151311 32%,transparent 82%)}
+ #drop h1{max-width:78%;font-size:27px;line-height:1.2}
+ #drop p{max-width:65%;font-size:13px}
+ #drop .controls{margin-top:30px}
+ #sceneTip,#drop .actions{max-width:none}
+ #drop .primary{padding:10px 6px}
+ .demo{gap:11px}
+ .demo em{font-size:12px}
+ .demo>svg{margin:0}
+ .demo strong{font-size:15px}
+ .demo span svg{width:44px;height:44px}
+}
+@media(max-width:375px){
+ .brand i{display:none}#drop h1{font-size:23px}
+ #drop .plate{font-size:9px}#drop{padding:22px 15px}
+ #drop #scene{max-width:66%}
+ .demo span svg{width:38px;height:38px}
+}

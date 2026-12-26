@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "guitar-transcription-poc"
-version = "0.1.0"
-description = "Guitar extraction, conservative filtering, editable notes and MIDI — a research proof of concept"
+version = "0.8.0"
+description = "Guitar transcription, editable notes and beat-synchronous chord and strumming sheets"
 requires-python = ">=3.11,<3.12"
 license = "MIT"
 authors = [{name = "Andy Wang"}]
@@ -14,9 +14,18 @@ dependencies = ["numpy>=1.26,<2", "soundfile>=0.12,<0.15", "scipy>=1.11,<2", "pr
 
 [project.scripts]
 guitar-poc = "guitar_poc.cli:main"
+guitar-studio = "guitar_poc.studio:main"
+dusktab = "guitar_poc.studio:main"
+
+[project.optional-dependencies]
+chart = [
+  "torch>=2.6", "torchaudio", "demucs==4.1.0", "librosa==0.11.0",
+  "beat-this==1.1.0", "rotary-embedding-torch==0.9.2", "torchlibrosa==0.1.0",
+  "soundfile>=0.13", "numpy>=1.26,<2", "onnxruntime>=1.17"
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-guitar_poc = ["*.json", "*.sha256", "*.html", "*.js", "vendor/LICENSE*", "vendor/open_clip/*.gz", "vendor/open_clip/model_configs/*.json"]
+guitar_poc = ["guitar08.onnx", "*.json", "*.sha256", "*.html", "*.js", "*.svg", "*.css", "vendor/LICENSE*", "vendor/open_clip/*.gz", "vendor/open_clip/model_configs/*.json"]

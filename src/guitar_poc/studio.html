@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DuskTab · 本地弹唱谱</title>
+<style>
+:root{--ink:#27211b;--sub:#695e4d;--line:#cfc0a9;--accent:#9c3626}
+*{box-sizing:border-box}
+body{margin:0;background:#ede5d4;color:var(--ink);font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+main{max-width:960px;margin:auto;padding:24px 40px 60px}
+header,nav,.brand,.row,.belt,.actions,.song,.demo,.navbtn,.primary,footer{display:flex;align-items:center;gap:12px}
+header,.belt,footer{justify-content:space-between}
+header{padding-bottom:20px;border-bottom:1px solid var(--line)}
+.brand{font:bold 22px Georgia,serif;letter-spacing:-.7px;gap:9px}
+button,select{border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit;border-radius:8px;min-height:36px}
+button:disabled{opacity:.45;cursor:default}
+a{color:var(--accent);text-decoration:none;text-underline-offset:4px}
+button:hover,a:hover{color:var(--accent);text-decoration:underline}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #cf8846;outline-offset:3px}
+[hidden]{display:none!important}h1,h2,h3,p{margin:0}
+nav{font-size:14px;gap:20px;color:var(--sub)}.navbtn{gap:6px}
+#settings[aria-expanded=true],#settings.enabled{color:var(--accent);font-weight:650}
+body #language{padding:0;border:0;background:none;font-size:14px;min-height:36px}
+#drop{position:relative;isolation:isolate;overflow:hidden;margin:38px 0 24px;padding:44px 40px 42px;background:#f4ecdf;border:1px solid #dbceb9;border-radius:22px}
+#drop.over{box-shadow:inset 0 0 0 3px #774232}
+.illustration{position:absolute;top:50%;right:-4%;transform:translateY(-49%);width:44%;pointer-events:none;z-index:-1}
+h1{font-size:clamp(27px,4vw,36px);line-height:1.3;letter-spacing:-.045em}
+p,small{font-size:14px;color:var(--sub)}
+#drop p{margin-top:7px}.controls{margin:26px 0 16px;gap:10px;flex-wrap:wrap}
+#scene{background:#fff;border:1px solid #dbceb9;padding:5px 11px;font-size:14px;color:#51372a}
+#sceneTip{max-width:50%;font-size:13px;margin-bottom:14px}
+#lyric,#clear{color:var(--accent);font-size:14px}
+#lyricName{font-size:13px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.primary{background:var(--accent);border:1px solid var(--accent);color:#fff;padding:12px 23px;min-height:48px;gap:9px;font-weight:600;border-radius:12px;justify-content:center}
+.primary:hover{background:#882b1b;color:white;text-decoration:none}
+#record{background:#ffffffc9;color:var(--ink);border-color:#cfbfa5}#record:hover{background:white}
+#mic.active #record{background:#9c3f2e;border-color:#9c3f2e;color:white}
+#mic.active #choose,#mic:not(.active) #wave,#mic:not(.active) #micnote{display:none}
+#mic.active #record svg{display:none}#mic.active #record:before{content:"";width:10px;height:10px;background:white;border-radius:2px}
+#wave{width:105px;height:32px}#clock{font:600 16px Consolas,monospace}.actions{flex-wrap:wrap}
+#cancel{font-size:14px}#task{padding:18px 20px;background:white;border-radius:12px;margin:18px 0;overflow-wrap:anywhere}
+#task h3{font-size:16px}#task.fail{background:#f9e4d7}#task.fail h3{color:#8c4024}
+progress{display:block;width:100%;accent-color:var(--accent);margin-top:8px;height:8px}
+.box{margin-top:30px}h2{font-size:18px;letter-spacing:-.02em}.belt{margin-bottom:6px}
+.demo,.song{padding:16px 0;border-bottom:1px solid var(--line);gap:15px}
+.demo strong{color:var(--ink);font-weight:600;display:block;font-size:16px}.demo small{font-size:13px}
+.demo span{display:flex;border-radius:9px;overflow:hidden;flex:none}.demo span svg{width:48px;height:48px}
+.demo>svg{margin-left:auto;flex:none}.demo:hover{text-decoration:none}.demo:hover strong{color:var(--accent)}
+.song a:first-child{flex:1;min-width:0;color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.song a:last-child,#review{font-size:14px;white-space:nowrap}.song small{display:block;font-size:13px;font-weight:400}
+footer{margin-top:26px;color:var(--sub);font-size:13px;align-items:baseline}footer small{font-size:13px;white-space:nowrap}
+summary{cursor:pointer}footer details{max-width:70%}footer details p{font-size:13px;margin:5px 0;overflow-wrap:anywhere}
+@media(max-width:830px){.illustration{right:-9%}#drop{padding:35px 28px}#drop h1,#drop p{max-width:65%}#sceneTip{max-width:62%}}
+@media(max-width:650px){
+ main{padding:16px 17px 36px}header{padding-bottom:14px}.brand{font-size:19px;gap:5px}.brand svg{width:24px}
+ nav{gap:12px}body #language,nav{font-size:13px}#settings span{display:none}#settings{width:26px;justify-content:center}
+ #drop{margin:25px 0 20px;padding:26px 21px;border-radius:17px}
+ #drop h1{font-size:25px;max-width:82%}#drop p{font-size:13px;max-width:73%}
+ .illustration{width:190px;top:32px;right:-84px;transform:rotate(-13deg) translateY(-50%);opacity:.9}
+ .controls{margin:28px 0 15px;gap:7px}#scene{max-width:67%;font-size:13px;padding:4px}
+ #sceneTip{max-width:none}.primary{padding:10px;flex:1;font-size:14px;gap:6px;white-space:nowrap}.actions{gap:8px}
+ #lyricName{max-width:55%}.demo{gap:11px}.demo strong{font-size:15px}.demo small{font-size:12px}
+ .box{margin-top:24px}h2{font-size:17px}#review{font-size:13px}.song{gap:9px}
+}
+@media(max-width:390px){.illustration{width:140px;right:-68px;top:31px}#drop{padding:23px 15px}.primary{font-size:13px}#drop h1{font-size:22px}.demo span svg{width:42px;height:42px}}
+__BRAND__
+</style></head>
+<body>
+<main>
+<header>
+<div class="brand"><svg aria-hidden="true" width="36" height="38" viewBox="0 0 40 42" xmlns="http://www.w3.org/2000/svg"><path d="M20 1C6 1-1 6 1 16c2 9 13 25 19 25s17-16 19-25C41 6 34 1 20 1Z" fill="#211d19"/><path d="M8 17a12 12 0 0 1 24 0Z" fill="#e75c36"/><path d="M7 18h26M8 21h24M10 24h20M12 27h16M15 30h10M18 33h4" fill="none" stroke="#efd5a3" stroke-width="1.45" stroke-linecap="round"/></svg>DuskTab<i>暮弦</i></div>
+<nav><button id="settings" class="navbtn" aria-label="我的演奏水平" aria-controls="level" aria-expanded="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h6m4 0h6M4 12h11m4 0h1M4 18h2m4 0h10M10 4v4m5 2v4m-7 2v4"/></svg><span>我的演奏水平</span></button><button id="language">English</button><button id="quit">退出</button></nav>
+</header>
+__PROFILE__
+<section id="drop">
+<img class="illustration" alt="" src="/sunset.svg">
+<div class="plate"><b>v0.8</b> LOCAL STUDIO</div>
+<h1>从录音到吉他谱</h1>
+<p>拖入 MP3、WAV 或 FLAC，选好即开始。</p>
+<div class="row controls">
+<select id="scene" aria-label="录音类型" aria-describedby="sceneTip"><option value="mix">综合混音</option><option value="solo">指弹独奏</option><option value="drop_d">Drop D · 指弹独奏</option><option value="folk">民谣弹唱</option><option value="electric">电吉他独奏</option><option value="band">乐队合并</option></select>
+<button id="lyric" title="先选 LRC 或英文 TXT">＋ 添加歌词</button><span id="lyricName" hidden></span><button id="clear" hidden>移除</button>
+<input type="file" id="words" accept=".lrc,.txt" hidden>
+</div>
+<div id="sceneTip" hidden></div>
+<div id="mic">
+<div class="actions">
+<button class="primary" id="choose"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>选择歌曲</button>
+<input type="file" id="file" accept=".wav,.mp3,.flac" hidden>
+<button class="primary" id="record"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 1 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3m-3 0h6"/></svg><span>开始录音</span></button>
+<canvas id="wave" width="400" height="108"></canvas><span id="clock" hidden>0:00</span><button id="cancel" hidden>放弃</button>
+</div>
+<p id="micnote">录下弹奏或环境音乐，建议至少 15 秒。</p>
+</div>
+</section>
+<section id="task" role="status" hidden><div class="belt"><h3 id="stage"></h3><a id="open" hidden>打开谱面 →</a></div><p id="detail"></p><progress></progress></section>
+<section class="box" id="library" hidden><div class="belt"><h2>我的曲谱</h2><small id="total"></small></div><div id="history"></div></section>
+<section class="box" id="examples" hidden><div class="belt"><h2>示例曲谱</h2><a id="review" href="/review/index.html" hidden>逐小节试听 ↗</a></div>
+<div id="studies" hidden>
+<a class="demo" id="demo" href="/view/demo#red-river"><span><svg aria-hidden="true" viewBox="0 0 72 72"><rect width="72" height="72" fill="#da945b"/><circle cx="45" cy="26" r="15" fill="#ffdfa3"/><path d="M0 26 34 43 72 23V72H0Z" fill="#914630"/><path d="M0 34 37 48 72 36V72H0Z" fill="#45281f"/><path d="M41 45Q4 51 37 55T22 72H50Q75 56 40 53T45 45Z" fill="#f7b96b"/></svg></span><div><strong>Red River Valley</strong><small>稳定扫弦</small></div><em>入门</em><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
+<a class="demo" id="farewell" href="/view/demo#farewell"><span><svg aria-hidden="true" viewBox="0 0 72 72"><rect width="72" height="72" fill="#e3c398"/><circle cx="26" cy="30" r="12" fill="#b0422d"/><path d="M0 45Q26 34 72 40V72H0" fill="#9f795b"/><path d="M0 53L72 43V72H0" fill="#44352a"/><path d="M-2 66 58 46 34 72M15 64l30-10M21 69l17-7" stroke="#ccaa7a" stroke-width="2" fill="none"/><path d="M52 44V12m-7 5h14M34 46V27m-5 4h10M0 38Q25 39 34 31T52 17Q61 21 72 18" stroke="#44352a" fill="none"/></svg></span><div><strong>送别</strong><small>低音与旋律</small></div><em>中级</em><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
+<a class="demo" id="greensleeves" href="/view/demo#greensleeves"><span><svg aria-hidden="true" viewBox="0 0 72 72"><rect width="72" height="72" fill="#4c2925"/><circle cx="37" cy="32" r="25" fill="#c25637"/><path d="M0 65V23Q18-2 36 13Q55-2 72 23V72H0Z" fill="none" stroke="#e5ac76"/><path d="M0 58 13 48 24 53 35 38 51 43 72 25V72H0Z" fill="#1f1917"/><path d="M10 60V31l5-12 5 12V60M32 45V24l4-10 4 10V45M53 51V35l4-11 4 11V51" fill="#1f1917"/><path d="M36 24v8M15 34v5M57 37v5" stroke="#e4bf87" stroke-width="2"/></svg></span><div><strong>Greensleeves</strong><small>三拍指弹</small></div><em>进阶</em><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></a>
+</div>
+<details id="extras" hidden><summary>更多本地曲谱</summary><a id="moon" href="/view/moon" hidden>月亮代表我的心</a><a id="solos" href="/view/solos" hidden>八首吉他独奏</a></details>
+</section>
+<footer><details><summary>导入与保存</summary><p>4 秒至 10 分钟 · 最大 96 MB</p><p>先选 LRC 或英文 TXT</p>
+<p>音频只在本机分析，生成的离线谱含原音频，保存在项目的 output/my-songs。请使用有权处理的素材。</p>
+<p>未添加歌词时生成纯和弦谱。停止录音后开始分析。服务闲置 30 分钟后自动退出，也可点右上角退出。</p></details><small>本机运行 · v0.8</small></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const headers={'X-Studio':'__TOKEN__'};
+const tips={
+ mix:'分离吉他和贝斯，结合整曲识别和弦。适合不确定的录音。',
+ solo:'吉他小模型识别拨弦和延音，适合干净的木吉他独奏。',
+ drop_d:'吉他小模型识别独奏，第六弦降到 D。和弦编配使用标准调弦。',
+ folk:'先分离伴奏中的吉他，再筛掉短促弱音，减少人声串入。',
+ electric:'适合单独电吉他。直通原音，抑制失真带来的弱泛音。',
+ band:'从混音提取合并吉他，优先保留高低声部，最多同时四个音。'
+};
+$('scene').onchange=()=>{
+ $('sceneTip').textContent=tips[$('scene').value];
+ $('sceneTip').hidden=$('scene').value==='mix';
+};
+$('level').hidden=true;
+$('settings').onclick=()=>{
+ const level=$('level');
+ level.hidden=!level.hidden;level.open=!level.hidden;
+ $('settings').setAttribute('aria-expanded',String(level.open));
+};
+$('level').ontoggle=()=>{
+ if(!$('level').open)$('level').hidden=true;
+ $('settings').setAttribute('aria-expanded',String($('level').open));
+};
+const markProfile=()=>$('settings').classList.toggle('enabled',GuitarProfile.value.enabled);
+document.addEventListener('levelchange',markProfile);markProfile();
+$('scene').onchange();
+let busy=false, recording=false, recorder, mic, context, animation, started, chunks=[],discard=false, timer, pending='', lyrics;
+const canvas=$('wave'), pen=canvas.getContext('2d');
+function draw(values){
+ pen.clearRect(0,0,400,108);
+ for(let i=0;i<39;i++){
+  const level=values ? Math.abs(values[i*5]-128)/80 : .26+.48*(1+Math.sin(i*.47))/2*(.3+.7*Math.sin(i*3.1)**2);
+  const h=Math.max(5,Math.min(98,level*96));
+  pen.fillStyle=values?'#bc5936':'#bba98c';
+  pen.fillRect(i*10,54-h/2,5,h);
+ }
+}
+draw();
+function lock(value){
+ busy=value;
+ for(const id of ['choose','record','lyric','clear','quit','scene']) $(id).disabled=value;
+ for(const id of ['demo','review','moon','solos','farewell','greensleeves']) $(id).style.pointerEvents=value?'none':'';
+}
+function message(title,detail='',fail=false){
+ $('task').hidden=false;
+ $('task').classList.toggle('fail',fail);
+ $('stage').textContent=title;
+ $('detail').textContent=detail;
+ $('task').querySelector('progress').hidden=fail;
+ $('open').hidden=true;
+}
+function error(msg){lock(false);message('暂时无法生成',msg,true);}
+function resetLyrics(){
+ lyrics=null;$('words').value='';$('lyricName').hidden=true;$('clear').hidden=true;
+}
+$('lyric').onclick=()=>$('words').click();
+$('clear').onclick=resetLyrics;
+$('words').onchange=()=>{
+ lyrics=$('words').files[0];
+ if(!lyrics)return resetLyrics();
+ $('lyricName').hidden=false;$('lyricName').textContent=lyrics.name;$('clear').hidden=false;
+};
+function list(s){
+ $('examples').hidden=!(s.demo||s.moon||s.review||s.solos);$('library').hidden=!s.history.length;
+ $('solos').hidden=!s.solos;
+ $('studies').hidden=!s.demo;$('extras').hidden=!(s.moon||s.solos);
+ $('moon').hidden=!s.moon;
+ $('review').hidden=!s.review;
+ $('total').textContent=s.history.length+' 首已保存';
+ $('history').replaceChildren();
+ for(const entry of s.history){
+  const row=document.createElement('div'), view=document.createElement('a'), save=document.createElement('a'), detail=document.createElement('small');
+  row.className='song';
+  view.href='/view/'+entry.key;view.textContent=entry.title;
+  detail.textContent=entry.key.slice(0,8)+'   ·   '+entry.bpm+' BPM   ·   '+entry.bars+' 小节';
+  save.href='/save/'+entry.key;save.textContent='保存离线谱';
+  view.append(detail);row.append(view,save);$('history').append(row);
+ }
+}
+async function poll(){
+ clearTimeout(timer);
+ try{
+  const s=await (await fetch('/state')).json();
+  const job=s.job;
+  if(job.state==='running'){
+    lock(true);message(job.stage,job.title+' · 完成后自动打开谱面');
+    timer=setTimeout(poll,1000);return;
+  }
+  list(s);
+  if(pending && job.key===pending){
+    pending='';lock(false);
+    if(job.state==='ready'){
+      message('已生成',job.title);
+      $('task').querySelector('progress').hidden=true;
+      $('open').href='/view/'+job.key;$('open').hidden=false;
+      location.assign($('open').href);return;
+    }
+    error(job.message);
+  }else if(!recording)lock(false);
+ }catch(e){error('本地服务已关闭，请重新打开 DuskTab。');}
+}
+async function send(file,title){
+ if(file.size>96*1024*1024)return error('音频超过 96 MB，请缩短录音或换用 MP3。');
+ lock(true);message('读取音频',title);
+ try{
+  const meta={title,ext:file.name.split('.').pop().toLowerCase()};
+  if(lyrics){
+    if(lyrics.size>131072)throw Error('歌词文件过大。');
+    meta.kind=lyrics.name.split('.').pop().toLowerCase();
+    meta.lyrics=await lyrics.text();
+  }
+  const json=new Blob([JSON.stringify(meta)]);
+  const r=await fetch('/analyze',{method:'POST',headers:{...headers,'X-Guitar-Scene':$('scene').value,'X-Meta-Size':String(json.size)},body:new Blob([json,file])});
+  const job=await r.json();
+  if(!r.ok)throw Error(job.message||'音频无法读取。');
+  pending=job.key;resetLyrics();poll();
+ }catch(e){error(e.message);}
+}
+function accept(f){
+ if(busy||!f)return;
+ if(!/\.(wav|mp3|flac)$/i.test(f.name))return error('请选择 MP3、WAV 或 FLAC。');
+ send(f,f.name.replace(/\.[^.]+$/,''));
+}
+$('choose').onclick=()=>$('file').click();
+$('file').onchange=()=>{accept($('file').files[0]);$('file').value='';};
+$('drop').ondragover=e=>{e.preventDefault();if(!busy)$('drop').classList.add('over');};
+$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');accept(e.dataTransfer.files[0]);};
+function wav(buffer){
+ const n=buffer.length, bytes=new ArrayBuffer(44+n*2), v=new DataView(bytes);
+ const str=(p,s)=>[...s].forEach((c,i)=>v.setUint8(p+i,c.charCodeAt(0)));
+ const w=(p,x)=>v.setUint32(p,x,true), h=(p,x)=>v.setUint16(p,x,true);
+ str(0,'RIFF');w(4,36+2*n);str(8,'WAVEfmt ');w(16,16);h(20,1);h(22,1);
+ w(24,buffer.sampleRate);w(28,buffer.sampleRate*2);h(32,2);h(34,16);
+ str(36,'data');w(40,n*2);
+ const x=buffer.getChannelData(0);
+ for(let i=0;i<n;i++)v.setInt16(44+2*i,32767*Math.max(-1,Math.min(1,x[i])),true);
+ return new File([bytes],'take.wav',{type:'audio/wav'});
+}
+function closeMic(){
+ cancelAnimationFrame(animation);mic?.getTracks().forEach(t=>t.stop());
+ recording=false;$('clock').hidden=$('cancel').hidden=true;
+ $('mic').classList.remove('active');$('record').lastElementChild.textContent='开始录音';
+ $('micnote').textContent='录下弹奏或环境音乐，建议至少 15 秒。';draw();
+}
+function stop(drop){
+ if(!recording||recorder.state==='inactive')return;
+ discard=drop;recorder.stop();closeMic();lock(true);
+}
+async function finish(){
+ closeMic();
+ try{
+  if(discard){lock(false);return;}
+  message('读取录音');
+  const data=await context.decodeAudioData(await new Blob(chunks).arrayBuffer());
+  if(data.duration<4){error('录音不足 4 秒，请再录一遍。');return;}
+  await send(wav(data),'现场录音 '+new Date().toLocaleString('zh-CN',{hour12:false}));
+ }catch(e){error('浏览器无法解码录音，请使用 Chrome 或 Edge。');}
+ finally{chunks=[];await context.close();}
+}
+$('record').onclick=async()=>{
+ if(recording)return stop(false);
+ if(busy)return;
+ lock(true);$('task').hidden=true;
+ try{
+  context=new AudioContext({sampleRate:44100});await context.resume();
+  mic=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const analyzer=context.createAnalyser();analyzer.fftSize=256;
+  context.createMediaStreamSource(mic).connect(analyzer);
+  const values=new Uint8Array(256);
+  recorder=new MediaRecorder(mic);chunks=[];discard=false;
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  recorder.onstop=finish;
+  recorder.start(1000);recording=true;started=performance.now();
+  $('record').disabled=false;$('record').lastElementChild.textContent='停止并生成';
+  $('clock').hidden=$('cancel').hidden=false;$('mic').classList.add('active');
+  $('micnote').textContent='正在录音，最长 10 分钟。';
+  function monitor(){
+   const t=Math.floor((performance.now()-started)/1000);
+   if(t>=599)return stop(false);
+   $('clock').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+   analyzer.getByteTimeDomainData(values);draw(values);animation=requestAnimationFrame(monitor);
+  }
+  monitor();
+ }catch(e){
+   closeMic();if(context)await context.close();
+   error(e.name==='NotAllowedError'?'请允许此页面使用麦克风，或改用本地文件。':'未能启动麦克风，请检查输入设备并使用 Chrome 或 Edge。');
+ }
+};
+$('cancel').onclick=()=>stop(true);
+$('quit').onclick=async()=>{
+ if(busy)return;
+ try{
+  const r=await fetch('/quit',{method:'POST',headers});if(!r.ok)throw Error();
+  document.querySelector('main').textContent='本地服务已退出，曲谱已保存在电脑上。可以关闭这个标签页。';
+ }catch(e){error('退出失败，请检查是否有任务正在运行。');}
+};
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
+poll();
+__LOCALE__ </script></body></html>
