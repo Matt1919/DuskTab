@@ -2,13 +2,13 @@
 
 Turn a recording into a guitar tab or a playable accompaniment. Listen to the same passage as a strum, a picking pattern or the notes detected in the performance.
 
-[Try the player](https://matt1919.github.io/guitar-transcription-poc/) · [中文使用指南](QUICKSTART.zh.md) · [Evaluation](evaluation/V08.md) · [Model and audio credits](THIRD_PARTY.md)
+[Try the player](https://matt1919.github.io/DuskTab/) · [中文使用指南](QUICKSTART.zh.md) · [Evaluation](evaluation/V08.md) · [Model and audio credits](THIRD_PARTY.md)
 
-[![DuskTab song selection and practice levels](docs/dusktab.png)](https://matt1919.github.io/guitar-transcription-poc/)
+[![DuskTab song selection and practice levels](docs/dusktab.png)](https://matt1919.github.io/DuskTab/)
 
 ## Play a study
 
-Start with [Red River Valley](https://matt1919.github.io/guitar-transcription-poc/play/#red-river) for a steady strum. Try [送别 · Farewell](https://matt1919.github.io/guitar-transcription-poc/play/#farewell) to alternate bass and melody. Move to [Greensleeves](https://matt1919.github.io/guitar-transcription-poc/play/#greensleeves) for three-beat fingerstyle.
+Start with [Red River Valley](https://matt1919.github.io/DuskTab/play/#red-river) for a steady strum. Try [送别 · Farewell](https://matt1919.github.io/DuskTab/play/#farewell) to alternate bass and melody. Move to [Greensleeves](https://matt1919.github.io/DuskTab/play/#greensleeves) for three-beat fingerstyle.
 
 Choose **English** or **中文**. Loop four bars, change the playing style and switch between the input and the arrangement. The browser runs the arranger and plays precomputed transcriptions of three synthesized guitar studies. The [study notes](docs/STUDIES.md) document the recording method, difficulty estimates and the corrected tempo in Greensleeves.
 
@@ -27,8 +27,8 @@ The local studio accepts MP3, WAV, FLAC and microphone input. It runs on your co
 Use Python 3.11 in a short path on Windows. The chart workflow uses ONNX Runtime to load the Basic Pitch model. The second pip command below retrieves that model package without installing the separate TensorFlow stack. For a GPU, install matching PyTorch and torchaudio builds first.
 
 ```powershell
-git clone https://github.com/Matt1919/guitar-transcription-poc.git
-cd guitar-transcription-poc
+git clone https://github.com/Matt1919/DuskTab.git
+cd DuskTab
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install ".[chart]"
 .\.venv\Scripts\python.exe -m pip install --no-deps basic-pitch==0.4.0
@@ -62,7 +62,7 @@ The twelve GuitarSet clips come from one guitarist. On external recordings the g
 
 Run `python -m unittest discover -s tests -v` in the installed environment. Node.js 18+ enables the browser arranger checks. [Rebuild the examples](docs/STUDIES.md) or open `play/index.html` directly offline.
 
-The earlier [stem and MIDI editor](https://matt1919.github.io/guitar-transcription-poc/demo/) remains available with its own [installation and evaluation notes](docs/MIDI.md).
+The earlier [stem and MIDI editor](https://matt1919.github.io/DuskTab/demo/) remains available with its own [installation and evaluation notes](docs/MIDI.md).
 
 ## License
 

@@ -4,7 +4,7 @@
 
 ![Stem and note editor](demo-screenshot.png)
 
-Open the [live demo](https://matt1919.github.io/guitar-transcription-poc/demo/). Choose a sample, compare the mixture / extracted guitar / residual audio, edit note events, and export JSON or MIDI. The site uses **precomputed model outputs**; browser interactions are live. It does not upload audio or run the AI models in your browser.
+Open the [live demo](https://matt1919.github.io/DuskTab/demo/). Choose a sample, compare the mixture / extracted guitar / residual audio, edit note events, and export JSON or MIDI. The site uses **precomputed model outputs**; browser interactions are live. It does not upload audio or run the AI models in your browser.
 
 For an offline presentation, download this repository and open `demo/index.html` directly. Everything needed for sample playback and editing is included; no CDN, API key or server is required. External documentation links need internet access.
 
@@ -35,8 +35,8 @@ This note path does not identify a specific guitarist among multiple guitars. Se
 Validated configuration: Windows, **Python 3.11**, NVIDIA RTX 5070 (12 GB), CUDA-enabled PyTorch 2.11.0. This release's `analyze` command requires CUDA. macOS, CPU-only inference and other GPUs have not been validated. Allow several GB for dependencies and pretrained model caches; first use needs internet access. **On Windows, keep the clone / virtual-environment path short** (for example `C:\dev\guitar-poc`); TensorFlow's bundled headers can exceed Windows' legacy path limit in deeply nested folders.
 
 ```powershell
-git clone https://github.com/Matt1919/guitar-transcription-poc.git
-cd guitar-transcription-poc
+git clone https://github.com/Matt1919/DuskTab.git
+cd DuskTab
 py -3.11 -m venv .venv
 .venv\Scripts\python -m pip install torch==2.11.0 torchvision==0.26.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cu128
 .venv\Scripts\python -m pip install -r requirements-inference.txt

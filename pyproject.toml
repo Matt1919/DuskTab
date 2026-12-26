@@ -5,12 +5,18 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "guitar-transcription-poc"
 version = "0.8.0"
-description = "Guitar transcription, editable notes and beat-synchronous chord and strumming sheets"
+description = "DuskTab turns recordings into playable guitar tabs and chord charts with adjustable practice arrangements"
 requires-python = ">=3.11,<3.12"
 license = "MIT"
 authors = [{name = "Andy Wang"}]
 readme = "README.md"
 dependencies = ["numpy>=1.26,<2", "soundfile>=0.12,<0.15", "scipy>=1.11,<2", "pretty-midi>=0.2.10,<0.3"]
+
+[project.urls]
+Homepage = "https://matt1919.github.io/DuskTab/"
+Repository = "https://github.com/Matt1919/DuskTab"
+Documentation = "https://github.com/Matt1919/DuskTab/blob/main/README.md"
+Issues = "https://github.com/Matt1919/DuskTab/issues"
 
 [project.scripts]
 guitar-poc = "guitar_poc.cli:main"

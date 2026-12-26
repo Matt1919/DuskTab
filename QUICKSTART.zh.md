@@ -1,6 +1,6 @@
 # DuskTab · 暮弦 v0.8 使用指南
 
-[打开在线演示](https://matt1919.github.io/guitar-transcription-poc/) · [示例曲目与难度](docs/STUDIES.md) · [实测数据](evaluation/V08.md)
+[打开在线演示](https://matt1919.github.io/DuskTab/) · [示例曲目与难度](docs/STUDIES.md) · [实测数据](evaluation/V08.md)
 
 ## 先听四小节
 
@@ -16,8 +16,8 @@
 在 Windows 上准备 Git 和 Python 3.11，选择较短的安装路径。需要使用显卡时，在安装下列依赖前为虚拟环境安装版本匹配的 PyTorch 和 torchaudio。第二条 pip 命令仅获取 Basic Pitch 包内的 ONNX 模型，弹唱谱流程无需安装 TensorFlow。
 
 ```powershell
-git clone https://github.com/Matt1919/guitar-transcription-poc.git
-cd guitar-transcription-poc
+git clone https://github.com/Matt1919/DuskTab.git
+cd DuskTab
 py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install ".[chart]"
 .\.venv\Scripts\python.exe -m pip install --no-deps basic-pitch==0.4.0

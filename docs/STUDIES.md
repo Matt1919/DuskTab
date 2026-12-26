@@ -1,14 +1,14 @@
 # 三首练习曲
 
-[返回首页](../README.md) · [打开播放器](https://matt1919.github.io/guitar-transcription-poc/play/)
+[返回首页](../README.md) · [打开播放器](https://matt1919.github.io/DuskTab/play/)
 
 三首曲子都可以在浏览器里对照输入和输出。选「只听原曲」听合成吉他，选「只听编配」听生成结果。点「逐音六线谱」查看模型识别的弦位和品位。曲目菜单可以直接切换。
 
 | 曲目 | 初始练习方式 | 节拍 | 默认难度分 | 统一逐音难度分 |
 |---|---|---:|---:|---:|
-| [Red River Valley](https://matt1919.github.io/guitar-transcription-poc/play/#red-river) | 扫弦，细节 35 | 4/4，80 BPM | 30 | 54 |
-| [送别](https://matt1919.github.io/guitar-transcription-poc/play/#farewell) | 分解和弦，细节 65 | 4/4，约 88 BPM | 46 | 58 |
-| [Greensleeves](https://matt1919.github.io/guitar-transcription-poc/play/#greensleeves) | 三拍指弹，细节 100 | 3/4，114 BPM | 69 | 69 |
+| [Red River Valley](https://matt1919.github.io/DuskTab/play/#red-river) | 扫弦，细节 35 | 4/4，80 BPM | 30 | 54 |
+| [送别](https://matt1919.github.io/DuskTab/play/#farewell) | 分解和弦，细节 65 | 4/4，约 88 BPM | 46 | 58 |
+| [Greensleeves](https://matt1919.github.io/DuskTab/play/#greensleeves) | 三拍指弹，细节 100 | 3/4，114 BPM | 69 | 69 |
 
 评分取自实际播放器，使用原速、自动夹位、关闭个人适配。最后一列将三首都切到「原曲律动」、还原度 100。估分结合左手换把、手型和右手节奏负担，分数越高代表预计越难。分数未经真人定级验证。
 
