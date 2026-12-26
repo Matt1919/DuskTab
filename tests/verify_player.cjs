@@ -32,7 +32,8 @@ async function check(){
         return connect.call(this,dest,...args);
       };
     });
-    await page.goto(root+'index.html');
+    const fileMode=root.startsWith('file:');
+    await page.goto(fileMode?root+'index.html':root);
     assert.equal(await page.locator('a.demo').count(),3);
     assert.match(await page.locator('.plate').innerText(),/v1\.0/);
     await shot('home');
@@ -40,6 +41,7 @@ async function check(){
     await page.waitForSelector('html[lang=en]');
     await page.click('#language');
     await page.locator('a.demo').first().click();
+    await page.waitForSelector('.bar');
     for(const [i,id] of ids.entries()){
       const first=i===1?'nylon':'steel';
       if(i)await page.selectOption('#songs',String(i));
@@ -98,7 +100,8 @@ async function check(){
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await page.click('#studyNote a');
     await page.waitForSelector('a.demo');
-    await page.goto(root+'play/index.html#farewell');
+    await page.goto(root+(fileMode?'play/index.html#farewell':'play/#farewell'));
+    await page.waitForSelector('.bar');
     await page.waitForFunction(()=>song.study==='farewell'&&timbre==='nylon');
     await page.goto(root+'demo/index.html');
     await page.waitForSelector('#samples button');
