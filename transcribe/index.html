@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>录音转六线谱 · DuskTab</title>
+<link rel="icon" href="../docs/dusktab.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../src/guitar_poc/brand.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="../src/guitar_poc/guitar.js"></script>
+<script defer src="render.js"></script>
+<script defer src="score.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<main>
+<header>
+  <a class="brand" href="../"><img width="35" height="37" src="../docs/dusktab.svg" alt="">DuskTab <i>暮弦</i></a>
+  <nav>
+    <a href="../play/#red-river" data-en="Studies">示例曲谱</a>
+    <button id="language">English</button>
+  </nav>
+</header>
+<input type="file" id="file" hidden accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg">
+<section id="drop">
+  <img class="illustration" src="../src/guitar_poc/sunset.svg" alt="">
+  <div class="plate"><b>TAB</b> DUSKTAB / AUDIO</div>
+  <h1 data-en="Turn a recording into tab">把录音转成六线谱</h1>
+  <p data-en="Start with a solo guitar. Follow the tab and compare the original with a new performance at the same point.">选一段吉他独奏。看着六线谱，在同一位置对比原声和模拟演奏。</p>
+  <div class="row">
+    <button class="primary" id="open" data-en="Choose audio">选择音频</button>
+    <button id="example" data-en="Try a short example">先试一段示例</button>
+  </div>
+  <small data-en="Drop MP3, WAV or FLAC here · up to 6 min / 120 MB">也可拖入 MP3、WAV 或 FLAC · 最长 6 分钟，120 MB 以内</small>
+</section>
+<div class="settings" id="setup">
+  <label><span data-en="Tuning">调弦</span>
+    <select id="tuning"><option value="40" data-en="Standard · E A D G B E">标准 · E A D G B E</option><option value="38">Drop D · D A D G B E</option></select>
+  </label>
+  <small data-en="Your file stays in this browser. No account or API key required.">音频只在当前浏览器处理，无需账号或 API 密钥。</small>
+</div>
+<div id="progress" hidden>
+  <div class="between"><strong id="stage" role="status"></strong><button id="cancel" data-en="Cancel">取消</button></div>
+  <progress id="meter" max="100"></progress>
+</div>
+<p id="error" role="alert" hidden></p>
+<section id="result" hidden>
+  <div class="between title">
+    <div><h1 id="title"></h1><small id="meta"></small></div>
+    <button class="plain" id="replace" data-en="Change file">换一首</button>
+  </div>
+  <section class="console">
+    <div id="modes" role="group" aria-label="A/B">
+      <button data-mode="original" aria-pressed="false" data-en="Original">原声</button>
+      <button data-mode="fit" aria-pressed="true" data-en="Fitted">拟合演奏</button>
+      <button data-mode="mix" aria-pressed="false" data-en="Together">一起听</button>
+      <button data-mode="split" aria-pressed="false" data-en="Left / right">左右分听</button>
+    </div>
+    <div class="wave">
+      <div class="labels"><span data-en="Original">原声</span><span data-en="Fitted">拟合</span></div>
+      <div class="tracks">
+        <canvas id="waves" width="1800" height="224"></canvas>
+        <input type="range" id="seek" min="0" max="1" value="0" step=".01" aria-label="播放位置 / Seek">
+      </div>
+    </div>
+    <div class="between transport">
+      <div class="row"><button id="play" data-en="Play">播放</button><span id="time"></span></div>
+      <span id="hint"></span>
+    </div>
+  </section>
+  <div class="settings adjust">
+    <label><span data-en="Guitar">音源</span>
+      <select id="tone">
+        <option value="nylon" data-en="Classical nylon">古典尼龙弦</option>
+        <option value="steel" data-en="Acoustic steel">民谣钢弦</option>
+        <option value="clean" data-en="Clean electric">电吉他清音</option>
+      </select>
+    </label>
+    <label><span data-en="Fit strength">拟合强度</span><input type="range" id="strength" min="0" max="100" value="85" step="1"><output for="strength" id="amount">85</output></label>
+    <small id="fitStatus" role="status"></small>
+  </div>
+  <section class="paper">
+    <div class="between">
+      <h2 data-en="Guitar tab">六线谱</h2>
+      <div class="row">
+        <button id="prev" aria-label="上一段 / Previous">‹</button>
+        <select aria-label="片段 / Section" id="segment"></select>
+        <button id="next" aria-label="下一段 / Next">›</button>
+        <button id="loop" aria-pressed="false" data-en="Loop 4 s">循环 4 秒</button>
+      </div>
+    </div>
+    <div id="score"></div>
+    <div class="between"><small id="inspect"></small><small data-en="0 open · line = sustain">0 为空弦 · 浅色横线为延音</small></div>
+  </section>
+  <div class="between exports">
+    <small data-en="4 s per section, not measured bars. String and fret choices are estimates.">每格 4 秒，按录音时间分段。弦位和品位为推测指法。</small>
+    <div class="row">
+      <button id="wav" data-en="Save WAV">下载拟合音频</button>
+      <button id="print" data-en="Print / PDF">打印谱 / PDF</button>
+    </div>
+  </div>
+</section>
+<footer class="between">
+  <small data-en="Designed for solo guitar. Vocals, bass and drums may appear in the tab.">适合清晰的单吉他录音。人声、贝斯和鼓声可能被误记进谱里。</small>
+  <nav><a href="https://github.com/Matt1919/DuskTab/blob/main/evaluation/WEB.md" data-en="Test results">识别实测</a><a href="https://github.com/Matt1919/DuskTab" >GitHub ↗</a></nav>
+</footer>
+</main>
+<div id="pages"></div>
+</body>
+</html>

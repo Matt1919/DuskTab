@@ -2,7 +2,15 @@
 
 DuskTab makes a first draft of a guitar tab or chord chart from a recording. You can listen to the arrangement, change the fingering and loop a few bars while you practise.
 
-[Try the player](https://matt1919.github.io/DuskTab/) · [中文使用指南](QUICKSTART.zh.md) · [v1.0 release](https://github.com/Matt1919/DuskTab/releases/tag/v1.0)
+[Transcribe a recording](https://matt1919.github.io/DuskTab/transcribe/) · [Listen to the studies](https://matt1919.github.io/DuskTab/) · [中文使用指南](QUICKSTART.zh.md) · [v1.0 release](https://github.com/Matt1919/DuskTab/releases/tag/v1.0)
+
+## Transcribe in the browser
+
+[Choose a recording](https://matt1919.github.io/DuskTab/transcribe/) or drop it on the page. Start with a clear solo guitar. The page downloads the model and the selected guitar samples. Audio stays in your browser. Try MP3, WAV or FLAC, up to six minutes and 120 MB.
+
+The tab and the guitar playback use the same notes. Click a fret to seek. Compare the original and the fitted performance, play both together, or listen with the original on the left and guitar on the right. The strength slider adjusts dynamics and sustain. You can save the fitted guitar as WAV and print the tab to PDF.
+
+The browser runs the small guitar model without stem separation. On three solo recordings, note F1 ranged from 72.6% to 81.3%. Exact fingering is harder. On eight synthetic band excerpts the score fell from 77.6% for isolated guitar to 40.0% for the full mix. [Test conditions and counts](evaluation/WEB.md).
 
 ## Listen in the browser
 
@@ -14,11 +22,11 @@ DuskTab makes a first draft of a guitar tab or chord chart from a recording. You
 
 Choose a study and press play. Switch between the input and the arrangement, or try a clean electric guitar while the music plays. The player works in Chinese and English.
 
-The [three inputs](docs/STUDIES.md) are short synthesized performances. Their transcriptions were computed in advance. Upload and microphone recording are available in the local app.
+The [three inputs](docs/STUDIES.md) are short synthesized performances. Their transcriptions were computed in advance. The [upload page](https://matt1919.github.io/DuskTab/transcribe/) can also transcribe the first study again from its audio.
 
 [![Red River Valley with chord changes and strumming directions](docs/player.png)](https://matt1919.github.io/DuskTab/play/#red-river)
 
-## Use your own music
+## Local app for microphone input, chord charts and full mixes
 
 The local app accepts MP3, WAV and FLAC files. For solo guitar, try **Note tab**. For a song with vocals, start with the chord chart. You can specify the chords you know, whether you play barre chords and how much time you need to change positions.
 
@@ -53,4 +61,4 @@ Legato is the default. The optional ornaments on solo and Drop D tabs are experi
 
 ## License
 
-New DuskTab code in v1.0 is available for **noncommercial use** under the [PolyForm Noncommercial License 1.0.0](LICENSE). See the [scope and previous MIT terms](NOTICE.md). The [sound banks](src/guitar_poc/sounds/README.md), [third-party components](THIRD_PARTY.md) and [stem editor examples](ATTRIBUTION.md) have their own licenses.
+New DuskTab code in v1.0 and the browser transcription page is available for **noncommercial use** under the [PolyForm Noncommercial License 1.0.0](LICENSE). See the [scope and previous MIT terms](NOTICE.md). The [sound banks](src/guitar_poc/sounds/README.md), [third-party components](THIRD_PARTY.md) and [stem editor examples](ATTRIBUTION.md) have their own licenses.

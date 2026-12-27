@@ -5,3 +5,4 @@ src/guitar_poc/policy.json -text
 *.wav binary
 *.mid binary
 *.gz binary
+*.wasm binary
